@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Guide · Geo Shalmani TMS</title>
+    <meta
+      name="description"
+      content="Complete client user manual and step-by-step guide for Geo Shalmani Transport Management System."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        --color-navy-950: #061a33;
+        --color-navy-900: #0a2547;
+        --color-navy-800: #0d3265;
+        --color-brand-600: #1d63d8;
+        --color-brand-500: #2b7fff;
+      }
+      @layer base {
+        body {
+          font-family: var(--font-sans);
+          background-color: #f4f7fc;
+          color: #0f1e33;
+        }
+      }
+      @media print {
+        .no-print {
+          display: none !important;
+        }
+        main {
+          max-width: 100% !important;
+          padding: 0 !important;
+        }
+        section {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body class="antialiased selection:bg-blue-100 selection:text-blue-900">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur no-print">
+      <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-3 min-w-0">
+          <button
+            id="mobileMenuBtn"
+            type="button"
+            aria-label="Open documentation menu"
+            class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 lg:hidden"
+          >
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0d3265] to-[#1d63d8] text-white font-extrabold text-sm shadow-sm">
+            GS
+          </div>
+          <div class="min-w-0">
+            <div class="truncate text-sm font-extrabold tracking-tight text-[#0a2547]">
+              GEO SHALMANI TMS
+            </div>
+            <div class="truncate text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Complete User Guide &amp; Training Manual
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="relative hidden sm:block w-64 md:w-72">
+            <svg
+              class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
+            </svg>
+            <input
+              id="docSearch"
+              type="search"
+              placeholder="Search guide (e.g. advance, void, bank)..."
+              class="h-9 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-100"
+            />
+          </div>
+          <button
+            id="printGuideBtn"
+            type="button"
+            class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 shadow-xs hover:border-blue-300 hover:text-blue-700"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+            </svg>
+            <span class="hidden sm:inline">Print / Save PDF</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Search -->
+    <div class="border-b border-slate-200 bg-white px-4 py-2.5 sm:hidden no-print">
+      <input
+        id="docSearchMobile"
+        type="search"
+        placeholder="Search guide (e.g. advance, receipt, salary)..."
+        class="h-9 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none"
+      />
+    </div>
+
+    <div class="mx-auto flex max-w-7xl gap-8 px-4 py-6 sm:px-6 lg:px-8">
+      <!-- Sidebar Backdrop (Mobile) -->
+      <div id="sidebarBackdrop" class="fixed inset-0 z-40 hidden bg-slate-950/50 backdrop-blur-xs lg:hidden no-print"></div>
+
+      <!-- Sticky Sidebar TOC -->
+      <aside
+        id="docSidebar"
+        class="fixed inset-y-0 left-0 z-50 w-72 -translate-x-full overflow-y-auto border-r border-slate-200 bg-white p-5 transition-transform duration-200 lg:sticky lg:top-22 lg:z-10 lg:block lg:h-[calc(100vh-6.5rem)] lg:w-64 lg:shrink-0 lg:translate-x-0 lg:rounded-2xl lg:border lg:shadow-sm no-print"
+      >
+        <div class="mb-4 flex items-center justify-between lg:hidden">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Contents</span>
+          <button
+            id="closeMenuBtn"
+            type="button"
+            class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+            aria-label="Close menu"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <nav id="tocNav" class="space-y-5 text-xs" aria-label="Documentation sections">
+          <div>
+            <div class="mb-2 px-2.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+              Start Here
+            </div>
+            <ul class="space-y-1">
+              <li><a href="#overview" class="toc-link block rounded-lg px-2.5 py-2 font-semibold text-slate-600 hover:bg-blue-50 hover:text-blue-700">1. Welcome &amp; Overview</a></li>
+              <li><a href="#login" class="toc-link block rounded-lg px-2.5 py-2 font-semibold text-slate-600 hover:bg-blue-50 hover:text-blue-700">2. Sign In &amp; First Setup</a></li>
+              <li><a href="#navigation" class="toc-link block rounded-lg px-2.5 py-2 font-semibold text-slate-600 hover:bg-blue-50 hover:text-blue-700">3. Workspace &amp; Password</a></li>
+              <li><a href="#roles" class="toc-link block rounded-lg px-2.5 py-2 font-semibold text-slate-600 hover:bg-blue-50 hover:text-blue-700">4. User Roles &amp; Access</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="mb-2 px-2.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+              Modules &amp; Examples
+            </div>
+            <ul class="space-y-1">
+              <li><a href="#dashboard" class="toc-link block rounded-lg px-2.5 py-2 font-semibold text-slate-600 hover:bg-blue-50 hover:text-blue-700">5. Dashboard</a></li>
+              <li><a href="#pending-payments" class="toc-link block rounded-lg px-2.5 py-2 font-semibold text-slate-600 hover:bg-blue-50 hover:text-blue-700">6. Pending Payments</a></li>
+              <li><a href="#spare-parts" class="toc-link block rounded-lg px-2.5 py-2 font-semibold text-slate-600 hover:bg-blue-50 hover:text-blue-700">7. Vehicle Spare Parts</a></li>
+              <li><a href="#bank-accounts" class="toc-link block rounded-lg px-2.5 py-2 font-semibold text-slate-600 hover:bg-blue-50 hover:text-blue-700">8. Bank Accounts</a></li>
+              <li><a href="#investments" class="toc-link block rounded-lg px-2.5 py-2 font-semibold text-slate-600 hover:bg-blue-50 hover:text-blue-700">9. Total Investment</a></li>
+              <li><a href="#driver-salaries" class="toc-link block rounded-lg px-2.5 py-2 font-semibold text-slate-600 hover:bg-blue-50 hover:text-blue-700">10. Driver Salaries</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="mb-2 px-2.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+              Tools &amp; Help
+            </div>
+            <ul class="space-y-1">
+              <li><a href="#calculators" class="toc-link block rounded-lg px-2.5 py-2 font-semibold text-slate-600 hover:bg-blue-50 hover:text-blue-700">11. Practice Calculators</a></li>
+              <li><a href="#routine" class="toc-link block rounded-lg px-2.5 py-2 font-semibold text-slate-600 hover:bg-blue-50 hover:text-blue-700">12. Daily &amp; Monthly Routine</a></li>
+              <li><a href="#faq" class="toc-link block rounded-lg px-2.5 py-2 font-semibold text-slate-600 hover:bg-blue-50 hover:text-blue-700">13. Common Questions (FAQ)</a></li>
+            </ul>
+          </div>
+        </nav>
+
+        <div class="mt-6 rounded-xl border border-blue-100 bg-blue-50/70 p-3.5 text-[11px] leading-relaxed text-slate-600">
+          <div class="font-bold text-[#0a2547]">Currency &amp; Timezone</div>
+          <p class="mt-1">All figures are stored as whole <strong>PKR</strong> amounts using <strong>Pakistan Standard Time (Asia/Karachi)</strong>.</p>
+        </div>
+      </aside>
+
+      <!-- Main Documentation Content -->
+      <main class="min-w-0 flex-1 space-y-8 pb-16">
+        <!-- Search Results Banner -->
+        <div id="searchBanner" class="hidden rounded-2xl border border-blue-200 bg-blue-50 px-5 py-3.5 text-xs text-blue-900 no-print">
+          <div class="flex items-center justify-between gap-3">
+            <span id="searchStatus" class="font-semibold"></span>
+            <button id="clearSearchBtn" type="button" class="rounded-lg bg-white px-2.5 py-1 font-bold text-blue-700 shadow-xs hover:bg-blue-100">
+              Show all sections
+            </button>
+          </div>
+        </div>
+
+        <!-- Hero -->
+        <section
+          id="overview"
+          data-doc-section
+          class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#061a33] via-[#0a2547] to-[#124696] p-7 sm:p-10 text-white shadow-xl"
+        >
+          <div class="relative z-10 max-w-3xl">
+            <div class="inline-flex items-center gap-2 rounded-full border border-sky-300/30 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-sky-200">
+              Geo Shalmani Carriage Company · Mianwali
+            </div>
+            <h1 class="mt-4 text-2xl font-extrabold tracking-tight sm:text-4xl">
+              How to Use Geo Shalmani TMS
+            </h1>
+            <p class="mt-3 text-sm leading-relaxed text-blue-100 sm:text-base">
+              Welcome to your online Transport Management System. This guide explains every screen in plain language—from signing in for the first time to recording customer payments, spare parts, bank entries, investments, and driver salaries.
+            </p>
+
+            <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div class="rounded-2xl border border-white/15 bg-white/10 p-3.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-sky-200">Automatic Math</div>
+                <div class="mt-1 text-xs text-blue-50">Balances, net salaries, and totals update automatically.</div>
+              </div>
+              <div class="rounded-2xl border border-white/15 bg-white/10 p-3.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-sky-200">Safe Corrections</div>
+                <div class="mt-1 text-xs text-blue-50">Mistaken entries can be edited or voided with audit history.</div>
+              </div>
+              <div class="col-span-2 sm:col-span-1 rounded-2xl border border-white/15 bg-white/10 p-3.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-sky-200">Reports &amp; Print</div>
+                <div class="mt-1 text-xs text-blue-50">Download CSV sheets or print clean salary &amp; bank reports.</div>
+              </div>
+            </div>
+          </div>
+          <div class="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full border border-white/10 bg-sky-400/10"></div>
+        </section>
+
+        <!-- Section 2: Login -->
+        <section id="login" data-doc-section class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-blue-600">Step 1 · Getting Started</span>
+              <h2 class="mt-1 text-xl font-extrabold text-[#0a2547]">Sign In &amp; First-Time Setup</h2>
+            </div>
+            <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">Takes 1 minute</span>
+          </div>
+
+          <div class="mt-5 grid gap-6 lg:grid-cols-2">
+            <div class="space-y-4">
+              <h3 class="text-sm font-bold text-[#0a2547]">How to open and sign in</h3>
+              <ol class="space-y-3 text-sm text-slate-600">
+                <li class="flex gap-3">
+                  <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">1</span>
+                  <span>Open your live website link in Chrome, Edge, or Safari on desktop or mobile.</span>
+                </li>
+                <li class="flex gap-3">
+                  <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">2</span>
+                  <span>On the <strong>Welcome back</strong> screen, enter your <strong>Email address</strong> (for example, the admin email provided to you) and your <strong>Password</strong>.</span>
+                </li>
+                <li class="flex gap-3">
+                  <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">3</span>
+                  <span>Click the <strong>eye icon</strong> inside the password field if you want to double-check what you typed.</span>
+                </li>
+                <li class="flex gap-3">
+                  <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">4</span>
+                  <span>Click <strong>Sign in</strong>. You will go straight to the <strong>Dashboard</strong>.</span>
+                </li>
+              </ol>
+
+              <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900">
+                <strong>Important Security Tip:</strong> If you were given a temporary or starter password, change it immediately after signing in (see <a href="#navigation" class="font-bold underline">Section 3</a>). Also note that too many wrong password attempts in a row temporarily lock sign-in for a few minutes to protect your account.
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-4">
+              <h3 class="text-sm font-bold text-[#0a2547]">What happens after you sign in?</h3>
+              <ul class="space-y-2.5 text-xs leading-relaxed text-slate-600">
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-blue-600"></span>
+                  <span><strong>Automatic Session Protection:</strong> Your session stays active securely in the background using encrypted cookies. If your session expires after inactivity, the app automatically takes you back to the sign-in screen.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-blue-600"></span>
+                  <span><strong>How to Sign Out:</strong> Click your name in the top-right corner &rarr; click <strong>Sign out</strong> &rarr; confirm. Always sign out if using a shared computer.</span>
+                </li>
+              </ul>
+
+              <div class="rounded-xl border border-slate-200 bg-white p-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Example First Login Checklist</div>
+                <div class="mt-2 space-y-1.5 text-xs text-slate-700">
+                  <div>&#9745; Sign in with your administrator email &amp; password</div>
+                  <div>&#9745; Open <strong>Account settings</strong> and set your own strong password</div>
+                  <div>&#9745; Check <strong>Bank Accounts</strong> opening balances</div>
+                  <div>&#9745; Check <strong>Driver Salaries</strong> staff list</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Navigation & Settings -->
+        <section id="navigation" data-doc-section class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-blue-600">Step 2 · Everyday Controls</span>
+          <h2 class="mt-1 text-xl font-extrabold text-[#0a2547]">Workspace Navigation, Alerts &amp; Password Change</h2>
+
+          <div class="mt-5 grid gap-5 md:grid-cols-3">
+            <div class="rounded-xl border border-slate-200 p-4">
+              <div class="text-sm font-bold text-[#0a2547]">Left Sidebar &amp; Badges</div>
+              <p class="mt-2 text-xs leading-relaxed text-slate-600">
+                Switch between all 6 modules anytime:
+              </p>
+              <ul class="mt-2 space-y-1 text-xs text-slate-600">
+                <li><strong>Overview:</strong> Dashboard</li>
+                <li><strong>Finance:</strong> Pending Payments, Bank Accounts, Investments</li>
+                <li><strong>Operations:</strong> Vehicle Spare Parts, Driver Salaries</li>
+              </ul>
+              <p class="mt-2 text-[11px] text-slate-500">
+                Small number badges show how many pending payments, unpaid spare parts, or unpaid driver salaries need attention.
+              </p>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 p-4">
+              <div class="text-sm font-bold text-[#0a2547]">Quick Jump &amp; Bell Alerts</div>
+              <ul class="mt-2 space-y-2 text-xs leading-relaxed text-slate-600">
+                <li><strong>Search Modules (<kbd class="rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold">Ctrl + K</kbd>):</strong> Type any screen name (e.g. <em>bank</em> or <em>salary</em>) and press <strong>Enter</strong> to jump directly.</li>
+                <li><strong>Notifications Bell:</strong> Shows live alerts for unpaid salary accounts this month, customer payments overdue by 30+ days, and total money received in banks this month.</li>
+              </ul>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 p-4">
+              <div class="text-sm font-bold text-[#0a2547]">Change Your Password</div>
+              <ol class="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-600">
+                <li>1. Click your <strong>name</strong> in the top-right corner.</li>
+                <li>2. Click <strong>Account settings</strong> (or <strong>Company profile</strong>).</li>
+                <li>3. Enter your <strong>Current password</strong>.</li>
+                <li>4. Enter &amp; confirm your <strong>New password</strong>.</li>
+                <li>5. Click <strong>Update password</strong>.</li>
+              </ol>
+              <p class="mt-2 text-[11px] font-medium text-blue-700">
+                Rule: At least 8 characters, including at least 1 letter and 1 number.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Roles -->
+        <section id="roles" data-doc-section class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-blue-600">Step 3 · Permissions</span>
+              <h2 class="mt-1 text-xl font-extrabold text-[#0a2547]">User Roles &amp; What Each Account Can Do</h2>
+            </div>
+            <div class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs font-bold no-print" role="tablist">
+              <button type="button" data-role-tab="admin" class="role-tab rounded-lg bg-white px-3 py-1.5 text-[#0a2547] shadow-xs">Owner / Admin</button>
+              <button type="button" data-role-tab="accountant" class="role-tab rounded-lg px-3 py-1.5 text-slate-500 hover:text-slate-800">Accountant</button>
+              <button type="button" data-role-tab="viewer" class="role-tab rounded-lg px-3 py-1.5 text-slate-500 hover:text-slate-800">Viewer</button>
+            </div>
+          </div>
+
+          <div id="roleCard" class="mt-5 rounded-2xl border border-blue-100 bg-blue-50/50 p-5 text-sm">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- Section 5: Dashboard -->
+        <section id="dashboard" data-doc-section class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-blue-600">Module 00 · Overview</span>
+          <h2 class="mt-1 text-xl font-extrabold text-[#0a2547]">Dashboard</h2>
+          <p class="mt-2 text-sm text-slate-600">
+            Your daily control room. Everything on the Dashboard updates automatically from your live records—you do not enter data directly here.
+          </p>
+
+          <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="rounded-xl border border-slate-200 p-4">
+              <div class="text-xs font-bold text-amber-700">1. Outstanding from Customers</div>
+              <p class="mt-1 text-xs text-slate-600">Total PKR still due from pending payments plus how many are 30+ days overdue.</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-4">
+              <div class="text-xs font-bold text-blue-700">2. Total Bank Balance</div>
+              <p class="mt-1 text-xs text-slate-600">Combined closing balance across all active bank accounts and this month&apos;s inflow.</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-4">
+              <div class="text-xs font-bold text-violet-700">3. Total Personal Investment</div>
+              <p class="mt-1 text-xs text-slate-600">All capital invested in vehicles, cement advances, land, repairs, and equipment.</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-4">
+              <div class="text-xs font-bold text-emerald-700">4. Current Month Payroll</div>
+              <p class="mt-1 text-xs text-slate-600">Total net salaries for the month, percentage paid so far, and staff still to pay.</p>
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-4 md:grid-cols-2">
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-600">
+              <div class="font-bold text-[#0a2547]">Charts &amp; Live Lists</div>
+              <ul class="mt-2 space-y-1.5">
+                <li>&bull; <strong>Fleet savings performance:</strong> Bar chart showing net bank savings (received minus sent) for the last 8 months.</li>
+                <li>&bull; <strong>Receivables aging:</strong> Doughnut breakdown by days overdue (<code>0–15</code>, <code>16–30</code>, <code>31–60</code>, <code>60+ days</code>).</li>
+                <li>&bull; <strong>Bank accounts card:</strong> Click any bank row to jump directly to that bank&apos;s filtered transactions.</li>
+                <li>&bull; <strong>Recent system activity:</strong> Audit log showing who created, updated, or voided records and when.</li>
+              </ul>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-600">
+              <div class="font-bold text-[#0a2547]">Buttons on the Dashboard</div>
+              <ul class="mt-2 space-y-2">
+                <li>&bull; <strong>Export summary:</strong> Downloads a single CSV snapshot (<code>geo-shalmani-summary-YYYY-MM-DD.csv</code>) with receivables, bank balances, investments, and payroll totals for sharing or archiving.</li>
+                <li>&bull; <strong>Record payment:</strong> Takes you straight to <strong>Pending Payments</strong> to log a customer installment.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 6: Pending Payments -->
+        <section id="pending-payments" data-doc-section class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-blue-600">Module 01 · Receivables</span>
+          <h2 class="mt-1 text-xl font-extrabold text-[#0a2547]">Pending Payments (Customer Dues)</h2>
+          <p class="mt-2 text-sm text-slate-600">
+            Track every rupee owed by customers against a vehicle, collect partial or full installments, and inspect receipt history.
+          </p>
+
+          <div class="mt-6 grid gap-5 lg:grid-cols-2">
+            <!-- Example A: Add new record -->
+            <div class="rounded-2xl border border-blue-200 bg-blue-50/40 p-5">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-blue-700">Example A · Add a New Payment Record</div>
+              <p class="mt-1 text-xs text-slate-600">Suppose customer <strong>Khalid Traders</strong> owes <strong>PKR 150,000</strong> for vehicle <strong>TLQ-855</strong> and gave <strong>PKR 50,000</strong> upfront.</p>
+              <ol class="mt-3 space-y-2 text-xs text-slate-700">
+                <li><strong>1.</strong> Click <strong>Add payment record</strong> (top-right button).</li>
+                <li><strong>2.</strong> Fill in the form:
+                  <div class="mt-1.5 grid grid-cols-2 gap-2 rounded-xl border border-blue-100 bg-white p-3 text-[11px]">
+                    <div><strong>Vehicle number *:</strong> TLQ-855</div>
+                    <div><strong>Customer name *:</strong> Khalid Traders</div>
+                    <div><strong>Contact number:</strong> 0300-1234567</div>
+                    <div><strong>Ledger page:</strong> 42</div>
+                    <div><strong>Total payment *:</strong> 150000</div>
+                    <div><strong>Amount received:</strong> 50000</div>
+                    <div class="col-span-2"><strong>Due date *:</strong> Pick due date (defaults to +30 days)</div>
+                  </div>
+                </li>
+                <li><strong>3.</strong> Check the live preview: Status automatically shows <strong>Partial</strong> and Remaining shows <strong>PKR 100,000</strong>.</li>
+                <li><strong>4.</strong> Click <strong>Save record</strong>. The PKR 50,000 is automatically logged as an opening receipt.</li>
+              </ol>
+            </div>
+
+            <!-- Example B: Receive & Void -->
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Example B · Collect Payment, View Receipts &amp; Void</div>
+              <p class="mt-1 text-xs text-slate-600">Later, Khalid Traders pays another <strong>PKR 40,000</strong> by bank transfer.</p>
+              <ol class="mt-3 space-y-2 text-xs text-slate-700">
+                <li><strong>1.</strong> Find Khalid Traders using the search bar or filter (<code>Pending only</code> / <code>Overdue (30+ days)</code>).</li>
+                <li><strong>2.</strong> Click the green <strong>dollar icon</strong> (<em>Record payment</em>) on that row.</li>
+                <li><strong>3.</strong> Enter <strong>40000</strong> (it defaults to full remaining balance; overpayment is blocked automatically), choose <strong>Bank</strong> or <strong>Cash</strong>, pick date, add optional Note, and click <strong>Record payment</strong>.</li>
+                <li><strong>4.</strong> <strong>To check receipts, void a mistake, or email a reminder:</strong> Click the <strong>history clock icon</strong> on the row to open the <em>Payment Receipts</em> drawer. From there you can void any wrong receipt (balance restores automatically) or send a reminder email.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
+            <strong>Editing or Deleting:</strong> Click the <strong>blue pencil</strong> to edit vehicle, customer, contact, ledger page, due date, or total amount (total cannot be lowered below what is already received). Click the <strong>red trash icon</strong> to delete a record (it stays safely recorded in the system audit history).
+          </div>
+        </section>
+
+        <!-- Section 7: Spare Parts -->
+        <section id="spare-parts" data-doc-section class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-blue-600">Module 02 · Fleet Expenses</span>
+          <h2 class="mt-1 text-xl font-extrabold text-[#0a2547]">Vehicle Spare Parts</h2>
+          <p class="mt-2 text-sm text-slate-600">
+            Log workshop purchases by vehicle and buyer/supplier. You never need to calculate totals manually—the system computes <code>Quantity &times; Unit Price</code>.
+          </p>
+
+          <div class="mt-5 grid gap-5 lg:grid-cols-2">
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-xs text-slate-700 space-y-2.5">
+              <div class="font-extrabold uppercase tracking-wider text-[#0a2547]">Example · Record a Spare-Part Purchase</div>
+              <p>Suppose driver <strong>Ali Raza</strong> buys <strong>4</strong> sets of <strong>Brake Pads</strong> at <strong>PKR 4,500</strong> each for <strong>TLQ-471</strong> on credit (unpaid).</p>
+              <ol class="space-y-1.5">
+                <li><strong>1.</strong> Click <strong>Record purchase</strong>.</li>
+                <li><strong>2.</strong> Enter <strong>Purchase date</strong>, <strong>Item *</strong> (<code>Brake Pads</code>), optional <strong>Description</strong>, <strong>Vehicle number *</strong> (<code>TLQ-471</code>), and <strong>Buyer / supplier *</strong> (<code>Ali Raza</code>).</li>
+                <li><strong>3.</strong> Enter <strong>Quantity *</strong> = <code>4</code> and <strong>Unit price (PKR) *</strong> = <code>4500</code>.</li>
+                <li><strong>4.</strong> Total price automatically displays <strong>PKR 18,000</strong>.</li>
+                <li><strong>5.</strong> Set <strong>Payment status</strong> to <code>Pending</code> (or <code>Paid</code> if paid immediately) and click <strong>Save purchase</strong>.</li>
+              </ol>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-xs text-slate-700 space-y-2.5">
+              <div class="font-extrabold uppercase tracking-wider text-[#0a2547]">Quick Pay, Insights &amp; Filtering</div>
+              <ul class="space-y-2 leading-relaxed">
+                <li>&bull; <strong>One-Click Mark as Paid:</strong> For any <code>Pending</code> row, click the green <strong>checkmark icon</strong> in Actions to settle it immediately.</li>
+                <li>&bull; <strong>Edit / Delete:</strong> Use the pencil or trash icons to update quantities, prices, or remove a wrong entry.</li>
+                <li>&bull; <strong>Insight Cards:</strong> Below the table, view <strong>Spend by item (Top 5)</strong> and <strong>Vehicles by spare-part spend</strong> to spot which trucks cost the most in maintenance.</li>
+                <li>&bull; <strong>Export CSV:</strong> Downloads all spare-part records with item, vehicle, buyer, quantity, unit price, total, and status.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Bank Accounts -->
+        <section id="bank-accounts" data-doc-section class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-blue-600">Module 03 · Banking</span>
+          <h2 class="mt-1 text-xl font-extrabold text-[#0a2547]">Bank Accounts &amp; Monthly Report</h2>
+          <p class="mt-2 text-sm text-slate-600">
+            Manage all company bank accounts in one place. Every transaction updates that account&apos;s closing balance and running <strong>Balance after</strong> column automatically.
+          </p>
+
+          <div class="mt-5 grid gap-5 lg:grid-cols-3">
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-xs text-slate-700 space-y-2">
+              <div class="font-extrabold uppercase tracking-wider text-[#0a2547]">1. Add or Edit a Bank Account</div>
+              <p class="leading-relaxed">
+                Click <strong>Add account</strong> in the header (or the <strong>blue pencil icon</strong> on any bank card) to set:
+              </p>
+              <ul class="space-y-1 text-slate-600">
+                <li>&bull; Bank name &amp; Short code (e.g. <code>Meezan Bank</code> / <code>MBL</code>)</li>
+                <li>&bull; Account title &amp; Account number</li>
+                <li>&bull; Account type (e.g. Current Account)</li>
+                <li>&bull; Opening balance (PKR), Card accent &amp; Active/Inactive status</li>
+              </ul>
+            </div>
+
+            <div class="rounded-2xl border border-blue-200 bg-blue-50/40 p-5 text-xs text-slate-700 space-y-2">
+              <div class="font-extrabold uppercase tracking-wider text-blue-700">2. Example · Record a Transaction</div>
+              <p class="leading-relaxed">Click <strong>Add transaction</strong> and enter:</p>
+              <div class="rounded-xl border border-blue-100 bg-white p-3 text-[11px] space-y-1">
+                <div><strong>Bank account *:</strong> Meezan Bank · MBL</div>
+                <div><strong>Transaction date *:</strong> Today&apos;s date</div>
+                <div><strong>Type *:</strong> Money received (or Money sent)</div>
+                <div><strong>Amount (PKR) *:</strong> 125000</div>
+                <div><strong>Name / party *:</strong> Abeel Traders</div>
+                <div><strong>Description:</strong> C-3372 karaya jama</div>
+              </div>
+              <p class="text-[11px] text-slate-500">Note: Existing transactions cannot be moved between banks—if you picked the wrong bank, delete the entry and add it to the right bank.</p>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-xs text-slate-700 space-y-2">
+              <div class="font-extrabold uppercase tracking-wider text-[#0a2547]">3. Filter &amp; Monthly Report</div>
+              <ul class="space-y-2 leading-relaxed">
+                <li>&bull; Click <strong>View transactions</strong> on any bank card to filter the ledger to that account.</li>
+                <li>&bull; Switch to the <strong>Monthly report</strong> tab (or click <em>View monthly report</em>) to inspect Opening, Received, Sent, Closing totals, the Daily Money In &amp; Out bar chart, Account Performance, and Top 5 largest transactions.</li>
+                <li>&bull; Click <strong>Print</strong> for a clean monthly report or <strong>Export CSV</strong> for Excel.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 9: Investments -->
+        <section id="investments" data-doc-section class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-blue-600">Module 04 · Capital</span>
+          <h2 class="mt-1 text-xl font-extrabold text-[#0a2547]">Total Investment</h2>
+          <p class="mt-2 text-sm text-slate-600">
+            Track long-term capital put into the business across 7 clear categories: <code>Vehicle Purchase</code>, <code>Cement Advance</code>, <code>Land &amp; Property</code>, <code>Office &amp; Setup</code>, <code>Vehicle Repair</code>, <code>Equipment</code>, and <code>Other</code>.
+          </p>
+
+          <div class="mt-5 grid gap-5 lg:grid-cols-2">
+            <div class="rounded-2xl border border-violet-200 bg-violet-50/40 p-5 text-xs text-slate-700 space-y-2">
+              <div class="font-extrabold uppercase tracking-wider text-violet-700">Example · Add an Investment Record</div>
+              <ol class="space-y-1.5 leading-relaxed">
+                <li><strong>1.</strong> Click <strong>Add investment</strong>.</li>
+                <li><strong>2.</strong> Choose <strong>Investment date *</strong>, enter <strong>Title *</strong> (e.g. <code>TAG-593 vehicle purchase</code>), select <strong>Category *</strong> (e.g. <code>Vehicle Purchase</code>), and enter <strong>Amount (PKR) *</strong>.</li>
+                <li><strong>3.</strong> Choose <strong>Payment method</strong>: <code>Bank Transfer</code>, <code>Cash</code>, or <code>Cheque</code>.</li>
+                <li><strong>4.</strong> If you choose <code>Bank Transfer</code> or <code>Cheque</code>, pick the <strong>Bank account</strong>. If you choose <code>Cash</code>, the bank dropdown disables automatically.</li>
+                <li><strong>5.</strong> Add an optional description and click <strong>Save investment</strong>.</li>
+              </ol>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-xs text-slate-700 space-y-2">
+              <div class="font-extrabold uppercase tracking-wider text-[#0a2547]">What Updates Automatically</div>
+              <ul class="space-y-2 leading-relaxed">
+                <li>&bull; <strong>Summary Cards:</strong> Total investment, Vehicle purchases, Cement advances, and Cash vs. Bank split update immediately.</li>
+                <li>&bull; <strong>Category Filter &amp; Chart:</strong> Filter the table by category or inspect the <strong>Investment by category</strong> doughnut chart and <strong>Largest investments (Top 5)</strong>.</li>
+                <li>&bull; <strong>Edit / Delete:</strong> Update details anytime with the blue pencil icon, or remove with the red trash icon (retained in audit history).</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 10: Driver Salaries -->
+        <section id="driver-salaries" data-doc-section class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-blue-600">Module 05 · Payroll</span>
+          <h2 class="mt-1 text-xl font-extrabold text-[#0a2547]">Driver &amp; Helper Salary Management</h2>
+          <p class="mt-2 text-sm text-slate-600">
+            Every driver and helper has their own private, month-by-month salary ledger. Changing one person&apos;s salary, advance, debit, or payment never affects anyone else.
+          </p>
+
+          <!-- Formula Banner -->
+          <div class="mt-5 grid gap-3 sm:grid-cols-3 rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-50 to-sky-50 p-4 text-xs">
+            <div>
+              <div class="font-bold text-slate-500 uppercase tracking-wider text-[10px]">Formula 1 · Net Payment</div>
+              <div class="mt-1 font-extrabold text-[#0a2547]">Monthly Salary &minus; Advance &minus; Debit</div>
+            </div>
+            <div>
+              <div class="font-bold text-slate-500 uppercase tracking-wider text-[10px]">Formula 2 · Remaining Balance</div>
+              <div class="mt-1 font-extrabold text-amber-700">Net Payment &minus; Amount Paid</div>
+            </div>
+            <div>
+              <div class="font-bold text-slate-500 uppercase tracking-wider text-[10px]">Formula 3 · Paid This Month</div>
+              <div class="mt-1 font-extrabold text-emerald-700">Advance + Amount Paid</div>
+            </div>
+          </div>
+
+          <!-- Step-by-step blocks -->
+          <div class="mt-6 grid gap-5 lg:grid-cols-2">
+            <div class="rounded-2xl border border-slate-200 p-5 text-xs text-slate-700 space-y-2.5">
+              <div class="font-extrabold uppercase tracking-wider text-[#0a2547]">A. Selecting, Adding &amp; Editing Staff</div>
+              <ul class="space-y-2 leading-relaxed">
+                <li>&bull; <strong>Select Driver:</strong> Scroll the horizontal card strip (use the left/right arrows), search by name/note, or filter by <code>Drivers</code> / <code>Helpers</code>. Click any card or <strong>View Account</strong> to open their ledger below.</li>
+                <li>&bull; <strong>Add Staff:</strong> Click <strong>Add staff</strong> in the top header. Enter Full name *, Role (<code>Driver</code> / <code>Helper</code>), Status (<code>Active</code> / <code>Stopped</code>), optional Phone, Email (for sending salary statements), 13-digit CNIC, Monthly salary *, Days worked (<code>0–30</code>), and Deduction.</li>
+                <li>&bull; <strong>Net Payable Formula:</strong> <code>Salary &divide; 30 &times; Days Worked &minus; Deduction</code>.</li>
+                <li>&bull; <strong>Editing Staff:</strong> Click the pencil icon beside the driver&apos;s Active/Stopped badge. Updating base salary or days affects <em>future</em> months—past monthly records stay unchanged.</li>
+              </ul>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 p-5 text-xs text-slate-700 space-y-2.5">
+              <div class="font-extrabold uppercase tracking-wider text-[#0a2547]">B. Using the 4 Ledger Action Buttons</div>
+              <ul class="space-y-2 leading-relaxed">
+                <li>&bull; <span class="font-bold text-emerald-700">Add Salary:</span> Creates a new monthly row (e.g. January 2027). Only one active record per staff per month is allowed.</li>
+                <li>&bull; <span class="font-bold text-blue-700">Add Advance:</span> Adds cash/advance given before month-end to the chosen month. Automatically updates Net Payment &amp; Remaining.</li>
+                <li>&bull; <span class="font-bold text-amber-700">Add Debit:</span> Adds a fine, damage, or deduction to the chosen month.</li>
+                <li>&bull; <span class="font-bold text-violet-700">Pay Salary:</span> Logs an actual salary payment (Bank or Cash, date, note). Click the green <strong>dollar icon on a specific row</strong> to pay that exact month, or click <strong>Pay Salary</strong> at the top to auto-select the current/unpaid month. Overpayment above Remaining Balance is blocked.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-5 lg:grid-cols-2">
+            <div class="rounded-2xl border border-amber-200 bg-amber-50/40 p-5 text-xs text-slate-700 space-y-2">
+              <div class="font-extrabold uppercase tracking-wider text-amber-800">C. Worked Example · Driver Month Cycle</div>
+              <ol class="space-y-1.5 leading-relaxed">
+                <li><strong>1.</strong> Driver <strong>Abd. Raheem</strong> has a monthly salary of <strong>PKR 45,000</strong>.</li>
+                <li><strong>2.</strong> Mid-month, he takes an advance: click <strong>Add Advance</strong> &rarr; enter <strong>10000</strong> &rarr; Net Payment becomes <strong>PKR 35,000</strong>.</li>
+                <li><strong>3.</strong> If he has a fuel/damage deduction: click <strong>Add Debit</strong> &rarr; enter <strong>2000</strong> &rarr; Net Payment becomes <strong>PKR 33,000</strong>.</li>
+                <li><strong>4.</strong> On payday, click <strong>Pay Salary</strong> &rarr; Remaining <strong>PKR 33,000</strong> is pre-filled &rarr; choose <code>Bank</code>, enter a note, and click <strong>Record payment</strong>. Remaining Balance drops to <strong>PKR 0</strong>.</li>
+              </ol>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-xs text-slate-700 space-y-2">
+              <div class="font-extrabold uppercase tracking-wider text-[#0a2547]">D. History, Voiding, Email, Print &amp; CSV</div>
+              <ul class="space-y-2 leading-relaxed">
+                <li>&bull; <strong>History Drawer:</strong> Click <strong>History</strong> to see a chronological timeline of every salary, advance, debit, and payment. Click the red trash icon next to a payment to <strong>Void</strong> it if entered by mistake.</li>
+                <li>&bull; <strong>Deleting a Salary Month:</strong> If a month already has payments recorded, void those payments in <strong>History</strong> first, then delete the month row.</li>
+                <li>&bull; <strong>Email Statement / Print Statement / Export CSV:</strong> Email a monthly summary directly to the driver or accountant, print a clean driver-only statement (sidebar &amp; cards auto-hide), or download their full ledger CSV.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 11: Interactive Calculators -->
+        <section id="calculators" data-doc-section class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm no-print">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-blue-600">Interactive Practice</span>
+          <h2 class="mt-1 text-xl font-extrabold text-[#0a2547]">Try the App&apos;s Automatic Calculators</h2>
+          <p class="mt-2 text-sm text-slate-600">
+            Test numbers here to see exactly how the system calculates driver monthly balances and prorated staff salaries before entering live records.
+          </p>
+
+          <div class="mt-5 grid gap-6 lg:grid-cols-2">
+            <!-- Monthly Salary Ledger Calculator -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+              <h3 class="text-sm font-bold text-[#0a2547]">Driver Monthly Ledger Simulator</h3>
+              <div class="mt-4 grid grid-cols-2 gap-3 text-xs">
+                <label class="block">
+                  <span class="font-bold text-slate-600">Monthly Salary (PKR)</span>
+                  <input id="calcSalary" type="number" min="0" value="45000" class="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 font-semibold" />
+                </label>
+                <label class="block">
+                  <span class="font-bold text-slate-600">Advance (PKR)</span>
+                  <input id="calcAdvance" type="number" min="0" value="10000" class="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 font-semibold" />
+                </label>
+                <label class="block">
+                  <span class="font-bold text-slate-600">Debit Amount (PKR)</span>
+                  <input id="calcDebit" type="number" min="0" value="2000" class="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 font-semibold" />
+                </label>
+                <label class="block">
+                  <span class="font-bold text-slate-600">Amount Paid (PKR)</span>
+                  <input id="calcPaid" type="number" min="0" value="20000" class="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 font-semibold" />
+                </label>
+              </div>
+              <div id="calcLedgerResult" class="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-blue-100 bg-white p-3 text-center text-xs"></div>
+              <div id="calcLedgerWarn" class="mt-2 hidden rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700"></div>
+            </div>
+
+            <!-- Staff Days Worked Proration Calculator -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+              <h3 class="text-sm font-bold text-[#0a2547]">Staff Days-Worked Net Payable Simulator</h3>
+              <div class="mt-4 grid grid-cols-3 gap-3 text-xs">
+                <label class="block">
+                  <span class="font-bold text-slate-600">Base Salary</span>
+                  <input id="staffCalcSalary" type="number" min="0" value="45000" class="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 font-semibold" />
+                </label>
+                <label class="block">
+                  <span class="font-bold text-slate-600">Days (0–30)</span>
+                  <input id="staffCalcDays" type="number" min="0" max="30" value="24" class="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 font-semibold" />
+                </label>
+                <label class="block">
+                  <span class="font-bold text-slate-600">Deduction</span>
+                  <input id="staffCalcDeduction" type="number" min="0" value="1000" class="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 font-semibold" />
+                </label>
+              </div>
+              <div id="staffCalcResult" class="mt-4 flex items-center justify-between rounded-xl border border-blue-100 bg-white px-4 py-3 text-xs"></div>
+              <p class="mt-3 text-[11px] text-slate-500">
+                Formula: <code>(Base Salary &divide; 30 &times; Days Worked) &minus; Deduction</code>. If Days Worked is 30, full Base Salary is used.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 12: Daily & Monthly Routine -->
+        <section id="routine" data-doc-section class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-blue-600">Recommended Workflow</span>
+          <h2 class="mt-1 text-xl font-extrabold text-[#0a2547]">Simple Daily &amp; Monthly Routine</h2>
+
+          <div class="mt-5 grid gap-5 md:grid-cols-2">
+            <div class="rounded-xl border border-slate-200 p-5">
+              <h3 class="text-sm font-bold text-[#0a2547]">Every Day (5–10 minutes)</h3>
+              <ul class="mt-3 space-y-2 text-xs leading-relaxed text-slate-600">
+                <li>1. Check the <strong>Bell icon</strong> on the top bar for overdue customer alerts.</li>
+                <li>2. Enter new <strong>Bank Transactions</strong> as deposits or transfers happen.</li>
+                <li>3. Log any <strong>Pending Payment receipts</strong> received from customers.</li>
+                <li>4. Record workshop <strong>Spare Parts</strong> purchases (mark Paid or Pending).</li>
+                <li>5. Record any mid-month <strong>Driver Advances</strong> in Driver Salaries.</li>
+              </ul>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-5">
+              <h3 class="text-sm font-bold text-[#0a2547]">End of Every Month</h3>
+              <ul class="mt-3 space-y-2 text-xs leading-relaxed text-slate-600">
+                <li>1. Open <strong>Driver Salaries</strong>, verify each active driver&apos;s monthly record, record final salary payments, and print or export statements.</li>
+                <li>2. Open <strong>Bank Accounts &rarr; Monthly report</strong> to review total In/Out and closing balances across all banks.</li>
+                <li>3. Open <strong>Dashboard &rarr; Export summary</strong> to download your monthly CSV backup.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 13: FAQ -->
+        <section id="faq" data-doc-section class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-blue-600">Troubleshooting</span>
+          <h2 class="mt-1 text-xl font-extrabold text-[#0a2547]">Common Questions &amp; Quick Fixes</h2>
+
+          <div class="mt-5 divide-y divide-slate-100 rounded-2xl border border-slate-200">
+            <details class="group p-4" open>
+              <summary class="flex cursor-pointer list-none items-center justify-between text-sm font-bold text-[#0a2547]">
+                <span>Why won&apos;t the system let me delete a driver&apos;s salary month?</span>
+                <span class="text-blue-600 group-open:rotate-45 transition-transform text-lg leading-none">+</span>
+              </summary>
+              <p class="mt-2 text-xs leading-relaxed text-slate-600">
+                If salary payments were already recorded for that month, the system blocks deleting the month directly to protect your accounting totals. Click <strong>History</strong>, click the red trash icon to <strong>Void</strong> the payment(s) first, and then delete the month record.
+              </p>
+            </details>
+
+            <details class="group p-4">
+              <summary class="flex cursor-pointer list-none items-center justify-between text-sm font-bold text-[#0a2547]">
+                <span>Why can&apos;t I change the bank account when editing a bank transaction?</span>
+                <span class="text-blue-600 group-open:rotate-45 transition-transform text-lg leading-none">+</span>
+              </summary>
+              <p class="mt-2 text-xs leading-relaxed text-slate-600">
+                To keep every bank&apos;s running balance strictly accurate, existing transactions stay tied to their original bank. If you accidentally picked the wrong bank, delete the transaction and add it again under the correct bank account.
+              </p>
+            </details>
+
+            <details class="group p-4">
+              <summary class="flex cursor-pointer list-none items-center justify-between text-sm font-bold text-[#0a2547]">
+                <span>Why don&apos;t I see Add, Edit, or Delete buttons?</span>
+                <span class="text-blue-600 group-open:rotate-45 transition-transform text-lg leading-none">+</span>
+              </summary>
+              <p class="mt-2 text-xs leading-relaxed text-slate-600">
+                Your account has the <strong>Viewer (View-only)</strong> role. Only <strong>Admin</strong> and <strong>Accountant</strong> accounts can create, edit, or void records. Ask your administrator if you need write access.
+              </p>
+            </details>
+
+            <details class="group p-4">
+              <summary class="flex cursor-pointer list-none items-center justify-between text-sm font-bold text-[#0a2547]">
+                <span>What happens when I click Delete or Void? Is data lost?</span>
+                <span class="text-blue-600 group-open:rotate-45 transition-transform text-lg leading-none">+</span>
+              </summary>
+              <p class="mt-2 text-xs leading-relaxed text-slate-600">
+                Financial deletions in Pending Payments, Bank Transactions, Investments, and Salary Ledgers are <strong>voided / soft-deleted</strong>—they disappear from active balances immediately while remaining preserved in the audit log for accountability.
+              </p>
+            </details>
+
+            <details class="group p-4">
+              <summary class="flex cursor-pointer list-none items-center justify-between text-sm font-bold text-[#0a2547]">
+                <span>Why does &ldquo;Email Statement&rdquo; or &ldquo;Send reminder&rdquo; say mail is not configured?</span>
+                <span class="text-blue-600 group-open:rotate-45 transition-transform text-lg leading-none">+</span>
+              </summary>
+              <p class="mt-2 text-xs leading-relaxed text-slate-600">
+                Email features require Gmail SMTP credentials to be configured on the server by your technical administrator. Meanwhile, you can always use <strong>Print Statement</strong> (save as PDF) or <strong>Export CSV</strong> to share statements via WhatsApp or email manually.
+              </p>
+            </details>
+          </div>
+        </section>
+
+        <footer class="border-t border-slate-200 pt-6 text-center text-xs text-slate-400">
+          <strong class="text-slate-600">Geo Shalmani Carriage Company</strong> · Transport Management System User Guide · All amounts in PKR
+        </footer>
+      </main>
+    </div>
+
+    <script>
+      (function () {
+        // 1. Mobile sidebar drawer
+        const sidebar = document.getElementById("docSidebar");
+        const backdrop = document.getElementById("sidebarBackdrop");
+        const openBtn = document.getElementById("mobileMenuBtn");
+        const closeBtn = document.getElementById("closeMenuBtn");
+
+        function setMenu(open) {
+          sidebar.classList.toggle("-translate-x-full", !open);
+          backdrop.classList.toggle("hidden", !open);
+        }
+
+        openBtn?.addEventListener("click", () => setMenu(true));
+        closeBtn?.addEventListener("click", () => setMenu(false));
+        backdrop?.addEventListener("click", () => setMenu(false));
+        document.querySelectorAll(".toc-link").forEach((link) => {
+          link.addEventListener("click", () => setMenu(false));
+        });
+
+        // 2. Print button
+        document.getElementById("printGuideBtn")?.addEventListener("click", () => window.print());
+
+        // 3. Role switcher
+        const ROLES = {
+          admin: {
+            title: "Owner / Admin — Full Access",
+            badge: "Full control",
+            badgeCls: "bg-blue-100 text-blue-800",
+            summary: "Full access to view every dashboard, report, and ledger, plus add, edit, pay, void, export, and send email statements or reminders.",
+            points: [
+              "Create, edit, and void Pending Payments, Receipts, Bank Accounts, Bank Transactions, Investments, Spare Parts, and Staff Salaries.",
+              "Update your own password in Account settings.",
+              "Best for business owners and primary managers."
+            ]
+          },
+          accountant: {
+            title: "Accountant — Daily Operations & Finance",
+            badge: "Read + Write",
+            badgeCls: "bg-emerald-100 text-emerald-800",
+            summary: "Same day-to-day recording and editing permissions as Admin across all 6 modules so accounting staff can keep ledgers up to date.",
+            points: [
+              "Add/edit customer dues, record receipts, log spare parts, enter bank transactions, add investments, and manage driver salaries.",
+              "Export CSV reports and print monthly statements.",
+              "Best for office accountants and finance operators."
+            ]
+          },
+          viewer: {
+            title: "Viewer — Read-Only Access",
+            badge: "View only",
+            badgeCls: "bg-slate-200 text-slate-700",
+            summary: "Safe view-only access. All Add, Edit, Delete, Pay, and Void buttons are automatically hidden so nothing can be changed accidentally.",
+            points: [
+              "View Dashboard KPIs, charts, bank balances, receivables, investments, spare parts, and driver salary accounts.",
+              "Export CSVs and print statements for review.",
+              "Best for partners, auditors, or supervisors."
+            ]
+          }
+        };
+
+        const roleCard = document.getElementById("roleCard");
+        const roleTabs = document.querySelectorAll(".role-tab");
+
+        function renderRole(key) {
+          const info = ROLES[key] || ROLES.admin;
+          roleTabs.forEach((btn) => {
+            const active = btn.dataset.roleTab === key;
+            btn.className = active
+              ? "role-tab rounded-lg bg-white px-3 py-1.5 text-[#0a2547] shadow-xs"
+              : "role-tab rounded-lg px-3 py-1.5 text-slate-500 hover:text-slate-800";
+          });
+          roleCard.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-extrabold text-[#0a2547]">${info.title}</h3>
+              <span class="rounded-full px-3 py-1 text-xs font-bold ${info.badgeCls}">${info.badge}</span>
+            </div>
+            <p class="mt-2 text-xs leading-relaxed text-slate-600">${info.summary}</p>
+            <ul class="mt-3 space-y-1.5 text-xs text-slate-700">
+              ${info.points.map((p) => `<li class="flex items-start gap-2"><span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600"></span><span>${p}</span></li>`).join("")}
+            </ul>
+          `;
+        }
+        roleTabs.forEach((btn) => btn.addEventListener("click", () => renderRole(btn.dataset.roleTab)));
+        renderRole("admin");
+
+        // 4. Interactive Calculators
+        function fmtPkr(n) {
+          return "PKR " + Math.round(Number(n) || 0).toLocaleString("en-PK");
+        }
+
+        const cSal = document.getElementById("calcSalary");
+        const cAdv = document.getElementById("calcAdvance");
+        const cDeb = document.getElementById("calcDebit");
+        const cPaid = document.getElementById("calcPaid");
+        const cRes = document.getElementById("calcLedgerResult");
+        const cWarn = document.getElementById("calcLedgerWarn");
+
+        function updateLedgerCalc() {
+          const sal = Math.max(0, Math.round(Number(cSal.value) || 0));
+          const adv = Math.max(0, Math.round(Number(cAdv.value) || 0));
+          const deb = Math.max(0, Math.round(Number(cDeb.value) || 0));
+          const paid = Math.max(0, Math.round(Number(cPaid.value) || 0));
+          const net = Math.max(0, sal - adv - deb);
+          const rem = Math.max(0, net - paid);
+          const totalPaid = adv + paid;
+
+          cRes.innerHTML = `
+            <div>
+              <div class="text-[10px] font-bold uppercase text-slate-400">Net Payment</div>
+              <div class="mt-1 text-sm font-extrabold text-[#0a2547]">${fmtPkr(net)}</div>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase text-slate-400">Paid This Month</div>
+              <div class="mt-1 text-sm font-extrabold text-emerald-700">${fmtPkr(totalPaid)}</div>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase text-slate-400">Remaining</div>
+              <div class="mt-1 text-sm font-extrabold ${rem > 0 ? "text-amber-700" : "text-emerald-700"}">${fmtPkr(rem)}</div>
+            </div>
+          `;
+
+          if (adv + deb > sal) {
+            cWarn.textContent = "Blocked in app: Advance + Debit cannot exceed Monthly Salary.";
+            cWarn.classList.remove("hidden");
+          } else if (paid > net) {
+            cWarn.textContent = "Blocked in app: Amount Paid cannot exceed Net Payment.";
+            cWarn.classList.remove("hidden");
+          } else {
+            cWarn.classList.add("hidden");
+          }
+        }
+        [cSal, cAdv, cDeb, cPaid].forEach((el) => el?.addEventListener("input", updateLedgerCalc));
+        updateLedgerCalc();
+
+        const sSal = document.getElementById("staffCalcSalary");
+        const sDays = document.getElementById("staffCalcDays");
+        const sDed = document.getElementById("staffCalcDeduction");
+        const sRes = document.getElementById("staffCalcResult");
+
+        function updateStaffCalc() {
+          const sal = Math.max(0, Math.round(Number(sSal.value) || 0));
+          const days = Math.min(30, Math.max(0, Math.round(Number(sDays.value) || 0)));
+          const ded = Math.max(0, Math.round(Number(sDed.value) || 0));
+          const earned = days >= 30 ? sal : Math.round((sal * days) / 30);
+          const net = Math.max(0, earned - ded);
+          sRes.innerHTML = `
+            <div>
+              <div class="text-[10px] font-bold uppercase text-slate-400">Earned for ${days} days</div>
+              <div class="mt-0.5 font-bold text-slate-700">${fmtPkr(earned)}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] font-bold uppercase text-slate-400">Net Payable</div>
+              <div class="mt-0.5 text-base font-extrabold text-blue-700">${fmtPkr(net)}</div>
+            </div>
+          `;
+        }
+        [sSal, sDays, sDed].forEach((el) => el?.addEventListener("input", updateStaffCalc));
+        updateStaffCalc();
+
+        // 5. Search filter across documentation sections
+        const sections = Array.from(document.querySelectorAll("[data-doc-section]"));
+        const searchInputs = [document.getElementById("docSearch"), document.getElementById("docSearchMobile")].filter(Boolean);
+        const searchBanner = document.getElementById("searchBanner");
+        const searchStatus = document.getElementById("searchStatus");
+        const clearSearchBtn = document.getElementById("clearSearchBtn");
+
+        function filterSections(raw) {
+          const q = String(raw || "").trim().toLowerCase();
+          searchInputs.forEach((inp) => {
+            if (inp.value !== raw) inp.value = raw;
+          });
+          if (!q) {
+            sections.forEach((sec) => sec.classList.remove("hidden"));
+            searchBanner.classList.add("hidden");
+            return;
+          }
+          let matches = 0;
+          sections.forEach((sec) => {
+            const hit = sec.textContent.toLowerCase().includes(q);
+            sec.classList.toggle("hidden", !hit);
+            if (hit) matches += 1;
+          });
+          searchBanner.classList.remove("hidden");
+          searchStatus.textContent = matches
+            ? `Showing ${matches} matching section${matches === 1 ? "" : "s"} for "${raw.trim()}"`
+            : `No sections matched "${raw.trim()}". Try words like "salary", "receipt", "bank", or "password".`;
+        }
+
+        searchInputs.forEach((inp) => inp.addEventListener("input", (e) => filterSections(e.target.value)));
+        clearSearchBtn?.addEventListener("click", () => filterSections(""));
+
+        // 6. Active TOC link highlight on scroll
+        const tocLinks = Array.from(document.querySelectorAll(".toc-link"));
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              const id = "#" + entry.target.id;
+              tocLinks.forEach((link) => {
+                const active = link.getAttribute("href") === id;
+                link.classList.toggle("bg-blue-50", active);
+                link.classList.toggle("text-blue-700", active);
+                link.classList.toggle("text-slate-600", !active);
+              });
+            });
+          },
+          { rootMargin: "-20% 0px -65% 0px" }
+        );
+        sections.forEach((sec) => observer.observe(sec));
+      })();
+    </script>
+  </body>
+</html>
