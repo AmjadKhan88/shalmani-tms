@@ -10,6 +10,8 @@ day-to-day finance and fleet operations of Geo Shalmani Carriage Company, Mianwa
 - Investments
 - Driver and staff salary accounts
 - Vehicle spare parts expenses
+- Own vehicle yearly savings with monthly breakdown
+- Diesel purchases, pump payments and outstanding balances
 - Dashboard and reporting
 
 ## Tech stack

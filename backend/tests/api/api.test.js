@@ -24,6 +24,8 @@ const { BankTransaction } = await import("../../src/modules/bank-accounts/bank-t
 const { PendingPayment } = await import("../../src/modules/pending-payments/pending-payment.model.js");
 const { PendingPaymentReceipt } = await import("../../src/modules/pending-payments/pending-payment-receipt.model.js");
 const { SparePart } = await import("../../src/modules/spare-parts/spare-part.model.js");
+const { OwnVehicleSaving } = await import("../../src/modules/own-vehicles/own-vehicle-saving.model.js");
+const { DieselPurchase } = await import("../../src/modules/diesel/diesel-purchase.model.js");
 const { Investment } = await import("../../src/modules/investments/investment.model.js");
 const { AuditLog } = await import("../../src/utils/audit.model.js");
 const { EmailLog } = await import("../../src/utils/email-log.model.js");
@@ -51,6 +53,8 @@ before(async () => {
     PendingPayment.deleteMany({}),
     PendingPaymentReceipt.deleteMany({}),
     SparePart.deleteMany({}),
+    OwnVehicleSaving.deleteMany({}),
+    DieselPurchase.deleteMany({}),
     Investment.deleteMany({}),
     AuditLog.deleteMany({}),
     EmailLog.deleteMany({}),
@@ -65,6 +69,8 @@ before(async () => {
     PendingPayment.init(),
     PendingPaymentReceipt.init(),
     SparePart.init(),
+    OwnVehicleSaving.init(),
+    DieselPurchase.init(),
     Investment.init(),
     AuditLog.init(),
     EmailLog.init(),
@@ -398,6 +404,130 @@ test("investments validate the bank account and summarise categories", async () 
   await agent.delete(`/api/v1/investments/${investment.body.data.id}`).send({}).expect(200);
   const afterVoid = await agent.get("/api/v1/investments/summary?month=2026-12").expect(200);
   assert.equal(afterVoid.body.data.total, 0);
+});
+
+test("own vehicle savings aggregate by year and can be edited", async () => {
+  const created = await agent
+    .post("/api/v1/own-vehicles")
+    .send({
+      vehicleNo: "lhr-1234",
+      year: 2026,
+      months: [
+        { month: 1, amount: 10000 },
+        { month: 2, amount: 15000 },
+        { month: 12, amount: 5000 },
+      ],
+    })
+    .expect(201);
+
+  assert.equal(created.body.data.vehicleNo, "LHR-1234");
+  assert.equal(created.body.data.totalSaving, 30000);
+  assert.equal(created.body.data.months.length, 12);
+  assert.equal(created.body.data.months[0].amount, 10000);
+  assert.equal(created.body.data.months[2].amount, 0);
+
+  await agent
+    .post("/api/v1/own-vehicles")
+    .send({
+      vehicleNo: "LHR-1234",
+      year: 2026,
+      months: [{ month: 3, amount: 5000 }],
+    })
+    .expect(409);
+
+  const list = await agent.get("/api/v1/own-vehicles?year=2026").expect(200);
+  assert.equal(list.body.data.length, 1);
+  assert.equal(list.body.data[0].vehicleNo, "LHR-1234");
+  assert.equal(list.body.data[0].totalSaving, 30000);
+  assert.equal(list.body.data[0].monthsRecorded, 3);
+
+  const summary = await agent.get("/api/v1/own-vehicles/summary?year=2026").expect(200);
+  assert.equal(summary.body.data.year, 2026);
+  assert.equal(summary.body.data.totalVehicles, 1);
+  assert.equal(summary.body.data.totalSaving, 30000);
+  assert.equal(summary.body.data.monthCount, 3);
+
+  const updated = await agent
+    .patch("/api/v1/own-vehicles/LHR-1234/2026")
+    .send({
+      months: [
+        { month: 1, amount: 12000 },
+        { month: 2, amount: 0 },
+        { month: 5, amount: 8000 },
+      ],
+    })
+    .expect(200);
+  assert.equal(updated.body.data.totalSaving, 20000);
+  assert.equal(updated.body.data.months[1].amount, 0);
+  assert.equal(updated.body.data.months[4].amount, 8000);
+  assert.equal(updated.body.data.monthsRecorded, 2);
+
+  await agent.delete("/api/v1/own-vehicles/LHR-1234/2026").expect(200);
+  const afterDelete = await agent.get("/api/v1/own-vehicles?year=2026").expect(200);
+  assert.equal(afterDelete.body.data.length, 0);
+});
+
+test("diesel purchases track payments and outstanding balances", async () => {
+  const created = await agent
+    .post("/api/v1/diesel")
+    .send({
+      date: "2026-12-01",
+      vehicleNo: "TR-001",
+      pumpName: "PSO Pump DHA",
+      quantity: 200,
+      ratePerLitre: 250,
+      paidNow: 0,
+      comments: "Diesel on credit.",
+    })
+    .expect(201);
+
+  const purchaseId = created.body.data.id;
+  assert.equal(created.body.data.totalAmount, 50000);
+  assert.equal(created.body.data.paidAmount, 0);
+  assert.equal(created.body.data.remainingBalance, 50000);
+  assert.equal(created.body.data.status, "Pending");
+
+  const paid = await agent
+    .post(`/api/v1/diesel/${purchaseId}/payments`)
+    .send({ amount: 30000, method: "Bank", date: "2026-12-05", note: "Part payment" })
+    .expect(201);
+
+  assert.equal(paid.body.data.status, "Partially Paid");
+  assert.equal(paid.body.data.paidAmount, 30000);
+  assert.equal(paid.body.data.remainingBalance, 20000);
+  assert.equal(paid.body.data.payments.length, 1);
+
+  await agent
+    .post(`/api/v1/diesel/${purchaseId}/payments`)
+    .send({ amount: 25000 })
+    .expect(422);
+
+  const summary = await agent
+    .get("/api/v1/diesel/summary?startDate=2026-12-01&endDate=2026-12-01")
+    .expect(200);
+  assert.equal(summary.body.data.count, 1);
+  assert.equal(summary.body.data.totalLitres, 200);
+  assert.equal(summary.body.data.totalAmount, 50000);
+  assert.equal(summary.body.data.paidAmount, 30000);
+  assert.equal(summary.body.data.outstanding, 20000);
+  assert.equal(summary.body.data.partialCount, 1);
+
+  const list = await agent
+    .get("/api/v1/diesel?vehicleNo=TR-001&pumpName=PSO%20Pump%20DHA")
+    .expect(200);
+  assert.equal(list.body.meta.total, 1);
+  assert.equal(list.body.data[0].vehicleNo, "TR-001");
+
+  const paymentId = paid.body.data.payments[0].id;
+  const removed = await agent
+    .delete(`/api/v1/diesel/${purchaseId}/payments/${paymentId}`)
+    .expect(200);
+  assert.equal(removed.body.data.status, "Pending");
+  assert.equal(removed.body.data.paidAmount, 0);
+
+  await agent.delete(`/api/v1/diesel/${purchaseId}`).expect(200);
+  const afterDelete = await agent.get("/api/v1/diesel").expect(200);
+  assert.equal(afterDelete.body.meta.total, 0);
 });
 
 test("dashboard aggregates the finance modules", async () => {

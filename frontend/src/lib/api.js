@@ -214,6 +214,36 @@ export const api = {
     remove: (id) => request(`/spare-parts/${id}`, { method: "DELETE" }),
   },
 
+  ownVehicles: {
+    list: (year) => request(`/own-vehicles${queryString({ year })}`),
+    summary: (year) => request(`/own-vehicles/summary${queryString({ year })}`),
+    detail: (vehicleNo, year) =>
+      request(`/own-vehicles/detail${queryString({ vehicleNo, year })}`),
+    create: (payload) => request("/own-vehicles", { method: "POST", body: payload }),
+    update: (vehicleNo, year, payload) =>
+      request(`/own-vehicles/${encodeURIComponent(vehicleNo)}/${year}`, {
+        method: "PATCH",
+        body: payload,
+      }),
+    remove: (vehicleNo, year) =>
+      request(`/own-vehicles/${encodeURIComponent(vehicleNo)}/${year}`, {
+        method: "DELETE",
+      }),
+  },
+
+  diesel: {
+    list: (params = {}) => listAll((qs) => `/diesel${qs}`, params),
+    summary: (params = {}) => request(`/diesel/summary${queryString(params)}`),
+    get: (id) => request(`/diesel/${id}`),
+    create: (payload) => request("/diesel", { method: "POST", body: payload }),
+    update: (id, payload) => request(`/diesel/${id}`, { method: "PATCH", body: payload }),
+    remove: (id) => request(`/diesel/${id}`, { method: "DELETE" }),
+    addPayment: (id, payload) =>
+      request(`/diesel/${id}/payments`, { method: "POST", body: payload }),
+    removePayment: (id, paymentId) =>
+      request(`/diesel/${id}/payments/${paymentId}`, { method: "DELETE" }),
+  },
+
   investments: {
     list: (params = {}) => listAll((qs) => `/investments${qs}`, params),
     summary: () => request("/investments/summary"),

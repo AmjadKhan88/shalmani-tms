@@ -16,6 +16,8 @@ import { BankTransaction } from "../src/modules/bank-accounts/bank-transaction.m
 import { PendingPayment } from "../src/modules/pending-payments/pending-payment.model.js";
 import { PendingPaymentReceipt } from "../src/modules/pending-payments/pending-payment-receipt.model.js";
 import { SparePart } from "../src/modules/spare-parts/spare-part.model.js";
+import { OwnVehicleSaving } from "../src/modules/own-vehicles/own-vehicle-saving.model.js";
+import { DieselPurchase } from "../src/modules/diesel/diesel-purchase.model.js";
 import { Investment } from "../src/modules/investments/investment.model.js";
 import { AuditLog } from "../src/utils/audit.model.js";
 import { EmailLog } from "../src/utils/email-log.model.js";
@@ -44,6 +46,19 @@ function earnedSalary(driver) {
   return days >= 30 ? salary : Math.round((salary * days) / 30);
 }
 
+function monthlySavingsDocs(vehicleNo, year, total, adminId) {
+  const base = Math.floor(round(total) / 12);
+  const remainder = round(total) - base * 12;
+  return Array.from({ length: 12 }, (_, index) => ({
+    vehicleNo,
+    year,
+    month: index + 1,
+    amount: base + (index === 11 ? remainder : 0),
+    createdBy: adminId,
+    updatedBy: adminId,
+  })).filter((record) => record.amount > 0);
+}
+
 async function loadUiData() {
   const code = await fs.readFile(dataPath, "utf8");
   const sandbox = { window: {} };
@@ -70,6 +85,8 @@ async function seed() {
     PendingPayment.deleteMany({}),
     PendingPaymentReceipt.deleteMany({}),
     SparePart.deleteMany({}),
+    OwnVehicleSaving.deleteMany({}),
+    DieselPurchase.deleteMany({}),
     Investment.deleteMany({}),
     AuditLog.deleteMany({}),
     EmailLog.deleteMany({}),
@@ -85,6 +102,8 @@ async function seed() {
     PendingPayment.init(),
     PendingPaymentReceipt.init(),
     SparePart.init(),
+    OwnVehicleSaving.init(),
+    DieselPurchase.init(),
     Investment.init(),
     AuditLog.init(),
     EmailLog.init(),
@@ -369,6 +388,79 @@ async function seed() {
     { ordered: true }
   );
 
+  console.info("[seed] own vehicle savings...");
+  const currentYear = Number(currentMonth.slice(0, 4));
+  const ownVehicleSavings = [
+    { vehicleNo: "TLL-593", total: 7204842 },
+    { vehicleNo: "TLQ-471", total: 6488885 },
+    { vehicleNo: "TLQ-311", total: 12016750 },
+    { vehicleNo: "TLU-882", total: 5673290 },
+    { vehicleNo: "C-3372", total: 4797013 },
+    { vehicleNo: "TAG-593", total: 3625492 },
+    { vehicleNo: "TAK-293", total: 2400135 },
+    { vehicleNo: "TLG-519", total: 6988520 },
+    { vehicleNo: "JU-4773", total: 10659660 },
+    { vehicleNo: "TLG-265", total: 3853185 },
+    { vehicleNo: "TLA-077", total: 309430 },
+  ];
+  const ownVehicleDocs = ownVehicleSavings.flatMap((vehicle) =>
+    monthlySavingsDocs(vehicle.vehicleNo, currentYear, vehicle.total, admin._id)
+  );
+  await OwnVehicleSaving.insertMany(ownVehicleDocs, { ordered: true });
+
+  console.info("[seed] diesel purchases and pump payments...");
+  const dieselPurchases = await DieselPurchase.create([
+    {
+      date: dateAt(`${currentMonth}-01`),
+      vehicleNo: "TR-001",
+      pumpName: "PSO Pump DHA",
+      quantity: 200,
+      ratePerLitre: 250,
+      comments: "Diesel on credit.",
+      payments: [],
+      createdBy: admin._id,
+      updatedBy: admin._id,
+    },
+    {
+      date: dateAt(`${currentMonth}-05`),
+      vehicleNo: "TR-002",
+      pumpName: "Shell Pump",
+      quantity: 150,
+      ratePerLitre: 255,
+      comments: "Paid 30k, remaining 8.25k",
+      payments: [
+        {
+          date: dateAt(`${currentMonth}-06`),
+          amount: 30000,
+          method: "Bank",
+          note: "Part payment",
+          createdBy: admin._id,
+        },
+      ],
+      createdBy: admin._id,
+      updatedBy: admin._id,
+    },
+    {
+      date: dateAt(`${currentMonth}-10`),
+      vehicleNo: "TR-003",
+      pumpName: "Total Parco",
+      quantity: 100,
+      ratePerLitre: 260,
+      comments: "Full payment received",
+      payments: [
+        {
+          date: dateAt(`${currentMonth}-10`),
+          amount: 26000,
+          method: "Cash",
+          note: "Full payment",
+          createdBy: admin._id,
+        },
+      ],
+      createdBy: admin._id,
+      updatedBy: admin._id,
+    },
+  ]);
+
   await AuditLog.create({
     actorId: admin._id,
     action: "seed",
@@ -384,12 +476,14 @@ async function seed() {
       pendingPayments: pendingList.length,
       spareParts: data.spareParts.length,
       investments: data.investments.length,
+      ownVehicleSavings: ownVehicleDocs.length,
+      dieselPurchases: dieselPurchases.length,
     },
     meta: { source: "ui-desgins/assets/js/data.js", currentMonth },
   });
 
   console.info(
-    `[seed] done. staff=${staffList.length}, salaryMonths=${months.length}, payments=${paymentDocs.length}, pending=${pendingList.length}`
+    `[seed] done. staff=${staffList.length}, salaryMonths=${months.length}, payments=${paymentDocs.length}, pending=${pendingList.length}, ownVehicles=${ownVehicleDocs.length}, diesel=${dieselPurchases.length}`
   );
   console.info(`[seed] admin: ${adminEmail}`);
   if (adminCreated) {

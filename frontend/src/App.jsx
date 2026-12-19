@@ -12,6 +12,8 @@ import { SparePartsPage } from "./pages/SparePartsPage.jsx";
 import { BankAccountsPage } from "./pages/BankAccountsPage.jsx";
 import { InvestmentsPage } from "./pages/InvestmentsPage.jsx";
 import { DriverSalariesPage } from "./pages/DriverSalariesPage.jsx";
+import { OwnVehiclesPage } from "./pages/OwnVehiclesPage.jsx";
+import { DieselPage } from "./pages/DieselPage.jsx";
 import { FloatingCalculator } from "./components/FloatingCalculator.jsx";
 
 function SignedInCalculator() {
@@ -86,6 +88,8 @@ export default function App() {
                   <Route path="bank-accounts" element={<BankAccountsPage />} />
                   <Route path="investments" element={<InvestmentsPage />} />
                   <Route path="driver-salaries" element={<DriverSalariesPage />} />
+                  <Route path="own-vehicles" element={<OwnVehiclesPage />} />
+                  <Route path="diesel" element={<DieselPage />} />
                   <Route path="*" element={<NotFoundPage />} />
                 </Route>
               </Route>

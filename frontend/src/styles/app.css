@@ -2067,6 +2067,174 @@ textarea.input { height: auto; min-height: 74px; padding: 10px 11px; line-height
   .account-action-row .btn { flex: 1 1 100%; }
 }
 
+/* ============================ OWN VEHICLES / DIESEL ============================ */
+.year-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 6px 0 11px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #e9f3ff;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.year-select-wrap .lucide { width: 14px; height: 14px; color: #8ec6ff; }
+.year-select-wrap select {
+  height: 26px;
+  padding: 0 17px 0 7px;
+  border: 0;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.95)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' viewBox='0 0 24 24' stroke='%230b3b7d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 6px center;
+  color: #0b3b7d;
+  font-size: 11.5px;
+  font-weight: 750;
+  appearance: none;
+  cursor: pointer;
+}
+.year-select-wrap select:focus { outline: 2px solid rgba(147, 197, 253, 0.6); outline-offset: 1px; }
+.year-select-wrap option { color: #0f1e33; background: #fff; }
+
+.table-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: #0f1e33;
+  white-space: nowrap;
+}
+.table-title .lucide { width: 15px; height: 15px; color: #1d63d8; }
+.table-title .badge { margin-left: 2px; }
+
+.tms-table tbody tr.selected-row { background: #f0f7ff; }
+.tms-table tbody tr.selected-row:hover { background: #eaf3ff; }
+.tms-table tbody tr.selected-row td:first-child { box-shadow: inset 3px 0 0 #2b7fff; }
+
+.monthly-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.monthly-col { overflow: hidden; border: 1px solid var(--line-soft); border-radius: 11px; background: #fbfdff; }
+.monthly-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-bottom: 1px solid #eef3fa; }
+.monthly-row:last-child { border-bottom: 0; }
+.monthly-name { font-size: 10.5px; font-weight: 600; color: #64748b; }
+.monthly-amount { font-size: 11px; font-weight: 750; color: #0f1e33; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.monthly-amount.blank { color: #cbd5e1; font-weight: 500; }
+.monthly-loading { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 150px; font-size: 11px; color: #94a3b8; }
+
+.total-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 15px;
+  border: 1px solid #c7f1d8;
+  border-radius: 11px;
+  background: linear-gradient(100deg, #f6fef9, #ecfdf3);
+}
+.total-strip span { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 650; color: #15803d; }
+.total-strip .lucide { width: 14px; height: 14px; }
+.total-strip strong { font-size: 16px; font-weight: 800; color: #047857; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.info-list { display: flex; flex-direction: column; gap: 9px; }
+.info-list li { display: flex; align-items: flex-start; gap: 8px; font-size: 10.5px; line-height: 1.5; color: #52657e; }
+.info-list .lucide { width: 14px; height: 14px; margin-top: 1px; flex-shrink: 0; color: #16a34a; }
+
+.month-input-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.month-input-grid .input { height: 36px; font-variant-numeric: tabular-nums; }
+
+.diesel-filter {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 12px;
+  padding: 16px;
+}
+.diesel-filter .input { height: 36px; }
+.diesel-filter-actions { display: flex; align-items: center; gap: 8px; }
+.diesel-filter-actions .btn { height: 36px; }
+.tms-table .comments-cell { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #64748b; }
+
+.diesel-table thead th { padding: 10px 8px; font-size: 8.5px; }
+.diesel-table tbody td { padding: 9px 8px; font-size: 10.5px; }
+.diesel-table thead th:first-child, .diesel-table tbody td:first-child { padding-left: 14px; }
+.diesel-table thead th:last-child, .diesel-table tbody td:last-child { padding-right: 14px; }
+.diesel-table tbody td .strong, .diesel-table tbody td .money { font-size: 10.5px; }
+.diesel-table th:last-child,
+.diesel-table td:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  background: #fff;
+  box-shadow: -7px 0 10px -9px rgba(15, 30, 51, 0.45);
+}
+.diesel-table thead th:last-child { z-index: 2; background: #0e3d80; }
+.diesel-table tbody tr:hover td:last-child { background: #f7fbff; }
+.diesel-table tbody tr.selected-row td:last-child { background: #f0f7ff; }
+.diesel-total-row td {
+  padding: 10px 8px;
+  border-top: 1px solid #dbe7f5;
+  border-bottom: 0;
+  background: #f4f9ff;
+  color: #0f1e33;
+  font-size: 10.5px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.diesel-total-row td:first-child { padding-left: 14px; }
+.diesel-total-row td:last-child { position: static; box-shadow: none; background: #f4f9ff; }
+
+.scenario-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.scenario-card { padding: 13px 14px; border: 1px solid var(--line-soft); border-radius: 11px; background: #fbfdff; }
+.scenario-title { display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 750; color: #1e293b; }
+.scenario-dot { width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; }
+.scenario-dot.pending { background: #f59e0b; box-shadow: 0 0 0 3px #fef3c7; }
+.scenario-dot.partial { background: #2b7fff; box-shadow: 0 0 0 3px #dbeafe; }
+.scenario-dot.paid { background: #16a34a; box-shadow: 0 0 0 3px #dcfce7; }
+.scenario-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid #eef3fa; font-size: 9.5px; color: #64748b; }
+.scenario-line strong { font-size: 10.5px; font-weight: 700; color: #1e293b; }
+.scenario-line .badge { font-size: 9px; }
+.scenario-card p { margin-top: 8px; font-size: 9.5px; line-height: 1.5; color: #94a3b8; }
+
+.payment-history { margin-top: 18px; padding-top: 15px; border-top: 1px solid var(--line-soft); }
+.payment-history-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.payment-history-head > span:first-child { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 750; color: #1e293b; }
+.payment-history-head .lucide { width: 14px; height: 14px; color: #1d63d8; }
+.payment-history-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line-soft); }
+.payment-history-row:last-child { border-bottom: 0; }
+.payment-history-main { min-width: 0; flex: 1; }
+.payment-history-amount { font-size: 12px; font-weight: 750; color: #15803d; font-variant-numeric: tabular-nums; }
+.payment-history-meta { margin-top: 2px; font-size: 9.5px; line-height: 1.4; color: #94a3b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 1279px) {
+  .diesel-filter { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .diesel-filter-actions { grid-column: 1 / -1; justify-content: flex-end; }
+}
+@media (max-width: 1023px) {
+  .month-input-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .scenario-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 767px) {
+  .year-select-wrap { flex: 1 1 auto; justify-content: center; }
+  .monthly-split { grid-template-columns: 1fr; gap: 10px; }
+  .month-input-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .diesel-filter { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 13px; }
+  .diesel-filter-actions { justify-content: stretch; }
+  .diesel-filter-actions .btn { flex: 1; }
+  .table-title { font-size: 11.5px; }
+  .comments-cell { max-width: 130px; }
+  .total-strip strong { font-size: 14px; }
+}
+@media (max-width: 479px) {
+  .diesel-filter { grid-template-columns: 1fr; }
+  .hero-actions .year-select-wrap { width: 100%; }
+}
+
 /* ============================ PRINT ============================ */
 @media print {
   body { background: #fff !important; }

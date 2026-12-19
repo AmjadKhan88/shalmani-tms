@@ -13,6 +13,8 @@ const MODULES = [
   { path: "/pending-payments", label: "Pending Payments", icon: "receipt-text", group: "Finance" },
   { path: "/bank-accounts", label: "Bank Accounts", icon: "landmark", group: "Finance" },
   { path: "/investments", label: "Investments", icon: "trending-up", group: "Finance" },
+  { path: "/own-vehicles", label: "Own Vehicles", icon: "car-front", group: "Operations" },
+  { path: "/diesel", label: "Diesel & Pump Payments", icon: "fuel", group: "Operations" },
   { path: "/spare-parts", label: "Vehicle Spare Parts", icon: "wrench", group: "Operations" },
   { path: "/driver-salaries", label: "Driver Salaries", icon: "users-round", group: "Operations" },
 ];
@@ -24,6 +26,8 @@ const PAGE_TITLES = {
   "/bank-accounts": "Bank Accounts",
   "/investments": "Total Investment",
   "/driver-salaries": "Driver Salaries",
+  "/own-vehicles": "Own Vehicles",
+  "/diesel": "Diesel & Pump Payments",
 };
 
 const ROLE_LABEL = {
@@ -303,6 +307,20 @@ export function AppShell() {
 
         <div className="nav-group">
           <div className="nav-label">Operations</div>
+          <NavLink
+            to="/own-vehicles"
+            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+          >
+            <Icon name="car-front" className="nav-ic" />
+            <span>Own Vehicles</span>
+          </NavLink>
+          <NavLink
+            to="/diesel"
+            className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
+          >
+            <Icon name="fuel" className="nav-ic" />
+            <span>Diesel &amp; Pump Payments</span>
+          </NavLink>
           <NavLink
             to="/spare-parts"
             className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
