@@ -15,10 +15,9 @@ function cookieBase() {
   return {
     httpOnly: true,
     secure: env.isProd,
-    // Vercel frontend and backend commonly have different origins. Browsers
-    // require SameSite=None;Secure before sending auth cookies on those API
-    // requests. Keep Lax for local development.
-    sameSite: env.isProd ? "none" : "lax",
+    // The frontend Vercel project proxies /api to the backend, so browser
+    // requests and auth cookies stay on the frontend's origin.
+    sameSite: "lax",
     ...(env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),
   };
 }
