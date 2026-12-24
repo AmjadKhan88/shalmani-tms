@@ -2,7 +2,9 @@
    Cookies are httpOnly, so every request uses credentials: "include".
    A 401 triggers one refresh attempt before the session is declared expired. */
 
-const BASE = import.meta.env.VITE_API_BASE || "/api/v1";
+// Production calls stay on the frontend origin and are forwarded by
+// frontend/vercel.json. Local development can still point at the local API.
+const BASE = import.meta.env.PROD ? "/api/v1" : import.meta.env.VITE_API_BASE || "/api/v1";
 
 let refreshPromise = null;
 

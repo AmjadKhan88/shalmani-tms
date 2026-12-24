@@ -9,6 +9,10 @@ const backendRoot = path.resolve(here, "../..");
 
 dotenv.config({ path: path.join(backendRoot, ".env") });
 
+const defaultClientOrigin = process.env.NODE_ENV === "production"
+  ? "https://shalmani-tms.vercel.app"
+  : "http://localhost:5000";
+
 const optionalString = z.preprocess(
   (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
   z.string().trim().optional()
@@ -46,7 +50,7 @@ const envSchema = z.object({
   JWT_REFRESH_EXPIRES_IN: z.string().trim().default("7d"),
   COOKIE_SECRET: optionalString,
   COOKIE_DOMAIN: optionalString,
-  CLIENT_ORIGIN: z.string().trim().default("http://localhost:5000"),
+  CLIENT_ORIGIN: z.string().trim().default(defaultClientOrigin),
 
   CLOUDINARY_CLOUD_NAME: optionalString,
   CLOUDINARY_API_KEY: optionalString,
@@ -107,7 +111,7 @@ if (isProd) {
 }
 
 const corsOrigins = data.CLIENT_ORIGIN.split(",")
-  .map((origin) => origin.trim())
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
   .filter(Boolean);
 
 const frontendDistDir = path.resolve(backendRoot, "../frontend/dist");
