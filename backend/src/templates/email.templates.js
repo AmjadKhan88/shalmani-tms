@@ -45,14 +45,23 @@ function layout({ title, preheader = "", body }) {
 
 export function salaryStatementTemplate({ driver, current, records, totals, monthKey }) {
   const period = monthKey ? monthLabel(monthKey) : monthLabel(current.monthKey);
+  const totalDebit = (records || []).reduce(
+    (sum, record) => sum + Number(record.salary || 0) - Number(record.debit || 0),
+    0
+  );
+  const totalCredit = (records || []).reduce(
+    (sum, record) => sum + Number(record.paid ?? Number(record.advance || 0) + Number(record.amountPaid || 0)),
+    0
+  );
+  const currentDebit = Number(current.salary || 0) - Number(current.debit || 0);
+  const currentCredit =
+    current.paid ?? Number(current.advance || 0) + Number(current.amountPaid || 0);
   const rows = (records || [])
     .map(
       (record) => `<tr>
         <td style="padding:7px 8px;border-bottom:1px solid #e2e8f0">${escapeHtml(record.monthKey)}</td>
-        <td style="padding:7px 8px;border-bottom:1px solid #e2e8f0;text-align:right">${money(record.salary)}</td>
-        <td style="padding:7px 8px;border-bottom:1px solid #e2e8f0;text-align:right">${money(record.advance)}</td>
-        <td style="padding:7px 8px;border-bottom:1px solid #e2e8f0;text-align:right">${money(record.debit)}</td>
-        <td style="padding:7px 8px;border-bottom:1px solid #e2e8f0;text-align:right">${money(record.amountPaid)}</td>
+        <td style="padding:7px 8px;border-bottom:1px solid #e2e8f0;text-align:right">${money(Number(record.salary || 0) - Number(record.debit || 0))}</td>
+        <td style="padding:7px 8px;border-bottom:1px solid #e2e8f0;text-align:right">${money(record.paid ?? Number(record.advance || 0) + Number(record.amountPaid || 0))}</td>
         <td style="padding:7px 8px;border-bottom:1px solid #e2e8f0;text-align:right">${money(record.remaining)}</td>
       </tr>`
     )
@@ -63,8 +72,8 @@ export function salaryStatementTemplate({ driver, current, records, totals, mont
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:12px">
       <tr>
         <td style="padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0"><strong>Period</strong><br>${escapeHtml(period)}</td>
-        <td style="padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0"><strong>Net salary</strong><br>${money(current.net)}</td>
-        <td style="padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0"><strong>Paid</strong><br>${money(current.paid)}</td>
+        <td style="padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0"><strong>Debit (due)</strong><br>${money(currentDebit)}</td>
+        <td style="padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0"><strong>Credit (paid)</strong><br>${money(currentCredit)}</td>
         <td style="padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0"><strong>Remaining</strong><br>${money(current.remaining)}</td>
       </tr>
     </table>
@@ -73,26 +82,22 @@ export function salaryStatementTemplate({ driver, current, records, totals, mont
       <thead>
         <tr style="background:#0a2547;color:#fff">
           <th align="left" style="padding:7px 8px">Month</th>
-          <th align="right" style="padding:7px 8px">Salary</th>
-          <th align="right" style="padding:7px 8px">Advance</th>
           <th align="right" style="padding:7px 8px">Debit</th>
-          <th align="right" style="padding:7px 8px">Paid</th>
+          <th align="right" style="padding:7px 8px">Credit</th>
           <th align="right" style="padding:7px 8px">Remaining</th>
         </tr>
       </thead>
-      <tbody>${rows || '<tr><td colspan="6" style="padding:12px;text-align:center;color:#64748b">No records.</td></tr>'}</tbody>
+      <tbody>${rows || '<tr><td colspan="4" style="padding:12px;text-align:center;color:#64748b">No records.</td></tr>'}</tbody>
       <tfoot>
         <tr style="background:#f8fafc;font-weight:700">
           <td style="padding:8px">Total</td>
-          <td style="padding:8px;text-align:right">${money(totals.net)}</td>
-          <td style="padding:8px;text-align:right">${money(totals.advance)}</td>
-          <td style="padding:8px;text-align:right">${money(totals.debit)}</td>
-          <td style="padding:8px;text-align:right">${money(totals.amountPaid)}</td>
+          <td style="padding:8px;text-align:right">${money(totalDebit)}</td>
+          <td style="padding:8px;text-align:right">${money(totalCredit)}</td>
           <td style="padding:8px;text-align:right">${money(totals.remaining)}</td>
         </tr>
       </tfoot>
     </table>
-    <p style="margin:18px 0 0;font-size:11px;color:#64748b">All amounts are in PKR. The salary payment collection is the source of truth for paid totals.</p>`;
+    <p style="margin:18px 0 0;font-size:11px;color:#64748b">All amounts are in PKR. A negative remaining balance means the driver has been paid more than the salary due.</p>`;
 
   return {
     subject: `Salary statement - ${driver.name} - ${period}`,
@@ -100,13 +105,13 @@ export function salaryStatementTemplate({ driver, current, records, totals, mont
     text: [
       `Salary statement - ${driver.name} (${driver.role})`,
       `Period: ${period}`,
-      `Net salary: ${money(current.net)}`,
-      `Paid: ${money(current.paid)}`,
+      `Debit (due): ${money(currentDebit)}`,
+      `Credit (paid): ${money(currentCredit)}`,
       `Remaining: ${money(current.remaining)}`,
       "",
       ...(records || []).map(
         (record) =>
-          `${record.monthKey}: salary ${money(record.salary)}, advance ${money(record.advance)}, debit ${money(record.debit)}, paid ${money(record.amountPaid)}, remaining ${money(record.remaining)}`
+          `${record.monthKey}: debit ${money(Number(record.salary || 0) - Number(record.debit || 0))}, credit ${money(record.paid ?? Number(record.advance || 0) + Number(record.amountPaid || 0))}, remaining ${money(record.remaining)}`
       ),
       "",
       `Outstanding across all months: ${money(totals.remaining)}`,

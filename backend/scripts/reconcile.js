@@ -50,10 +50,14 @@ async function reconcileSalary(actor) {
     if (actual === cached) continue;
 
     mismatches += 1;
-    const net = Math.max(0, round(month.salary) - round(month.advance) - round(month.debit));
+    const net =
+      Math.round(Number(month.salary) || 0) -
+      Math.round(Number(month.advance) || 0) -
+      Math.round(Number(month.debit) || 0);
+    const overpaid = actual > net ? actual - net : 0;
     console.warn(
       `[reconcile] salary ${month.monthKey} ${month.staffId}: paidTotal=${cached}, payments=${actual}` +
-        (actual > net ? ` (OVERPAID by ${actual - net})` : "")
+        (overpaid > 0 ? ` (OVERPAID by ${overpaid})` : "")
     );
 
     if (apply) {

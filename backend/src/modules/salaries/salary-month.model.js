@@ -68,11 +68,11 @@ salaryMonthSchema.index({ staffId: 1, monthKey: -1 });
 salaryMonthSchema.index({ date: 1 });
 
 salaryMonthSchema.virtual("net").get(function netVirtual() {
-  return Math.max(0, this.salary - this.advance - this.debit);
+  return this.salary - this.advance - this.debit;
 });
 
 salaryMonthSchema.virtual("remaining").get(function remainingVirtual() {
-  return Math.max(0, this.net - this.paidTotal);
+  return this.net - this.paidTotal;
 });
 
 salaryMonthSchema.virtual("paid").get(function paidVirtual() {

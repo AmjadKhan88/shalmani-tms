@@ -77,9 +77,9 @@ async function getPayrollStats(monthKey) {
     paidTotal: 0,
     dueCount: 0,
   };
-  const net = Math.max(0, round(base.salary) - round(base.advance) - round(base.debit));
+  const net = round(base.salary) - round(base.advance) - round(base.debit);
   const paid = round(base.advance) + round(base.paidTotal);
-  const remaining = Math.max(0, net - round(base.paidTotal));
+  const remaining = net - round(base.paidTotal);
 
   return {
     monthKey,

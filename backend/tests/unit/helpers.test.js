@@ -49,6 +49,8 @@ test("effective salary matches the UI calculation", () => {
   assert.equal(effectiveMonthlySalary({ salary: 50000, daysWorked: 0, deduction: 0 }), 0);
   assert.equal(salaryNet(50000, 10000, 2000), 38000);
   assert.equal(salaryRemaining(50000, 10000, 2000, 30000), 8000);
+  assert.equal(salaryNet(50000, 60000, 0), -10000);
+  assert.equal(salaryRemaining(50000, 0, 0, 60000), -10000);
 });
 
 test("pending payment status is derived server-side", () => {

@@ -568,22 +568,22 @@
           <span class="text-[11px] font-bold uppercase tracking-widest text-blue-600">Module 05 · Payroll</span>
           <h2 class="mt-1 text-xl font-extrabold text-[#0a2547]">Driver &amp; Helper Salary Management</h2>
           <p class="mt-2 text-sm text-slate-600">
-            Every driver and helper has their own private, month-by-month salary ledger. Changing one person&apos;s salary, advance, debit, or payment never affects anyone else.
+            Every driver and helper has their own private, month-by-month salary ledger with three simple columns: <strong>Debit</strong> (salary due), <strong>Credit</strong> (money paid) and <strong>Remaining Balance</strong>. Changing one person&apos;s entries never affects anyone else.
           </p>
 
           <!-- Formula Banner -->
           <div class="mt-5 grid gap-3 sm:grid-cols-3 rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-50 to-sky-50 p-4 text-xs">
             <div>
-              <div class="font-bold text-slate-500 uppercase tracking-wider text-[10px]">Formula 1 · Net Payment</div>
-              <div class="mt-1 font-extrabold text-[#0a2547]">Monthly Salary &minus; Advance &minus; Debit</div>
+              <div class="font-bold text-slate-500 uppercase tracking-wider text-[10px]">Formula 1 · Debit</div>
+              <div class="mt-1 font-extrabold text-[#0a2547]">Monthly Salary &minus; Legacy Deduction</div>
             </div>
             <div>
-              <div class="font-bold text-slate-500 uppercase tracking-wider text-[10px]">Formula 2 · Remaining Balance</div>
-              <div class="mt-1 font-extrabold text-amber-700">Net Payment &minus; Amount Paid</div>
+              <div class="font-bold text-slate-500 uppercase tracking-wider text-[10px]">Formula 2 · Credit</div>
+              <div class="mt-1 font-extrabold text-emerald-700">Advance + Payments</div>
             </div>
             <div>
-              <div class="font-bold text-slate-500 uppercase tracking-wider text-[10px]">Formula 3 · Paid This Month</div>
-              <div class="mt-1 font-extrabold text-emerald-700">Advance + Amount Paid</div>
+              <div class="font-bold text-slate-500 uppercase tracking-wider text-[10px]">Formula 3 · Remaining Balance</div>
+              <div class="mt-1 font-extrabold text-amber-700">Debit &minus; Credit</div>
             </div>
           </div>
 
@@ -600,12 +600,13 @@
             </div>
 
             <div class="rounded-2xl border border-slate-200 p-5 text-xs text-slate-700 space-y-2.5">
-              <div class="font-extrabold uppercase tracking-wider text-[#0a2547]">B. Using the 4 Ledger Action Buttons</div>
+              <div class="font-extrabold uppercase tracking-wider text-[#0a2547]">B. Using the Single Add Entry Form</div>
               <ul class="space-y-2 leading-relaxed">
-                <li>&bull; <span class="font-bold text-emerald-700">Add Salary:</span> Creates a new monthly row (e.g. January 2027). Only one active record per staff per month is allowed.</li>
-                <li>&bull; <span class="font-bold text-blue-700">Add Advance:</span> Adds cash/advance given before month-end to the chosen month. Automatically updates Net Payment &amp; Remaining.</li>
-                <li>&bull; <span class="font-bold text-amber-700">Add Debit:</span> Adds a fine, damage, or deduction to the chosen month.</li>
-                <li>&bull; <span class="font-bold text-violet-700">Pay Salary:</span> Logs an actual salary payment (Bank or Cash, date, note). Click the green <strong>dollar icon on a specific row</strong> to pay that exact month, or click <strong>Pay Salary</strong> at the top to auto-select the current/unpaid month. Overpayment above Remaining Balance is blocked.</li>
+                <li>&bull; <span class="font-bold text-blue-700">Add Entry:</span> Opens one simple form. Choose the entry type, month, date, amount and optional note, then save.</li>
+                <li>&bull; <span class="font-bold text-emerald-700">Salary (Debit):</span> Records the salary due for the chosen month. It appears in the Debit column and only one active salary entry is allowed per staff per month.</li>
+                <li>&bull; <span class="font-bold text-blue-700">Payment / Advance (Credit):</span> Records money already paid to the driver, including advances, with Bank/Cash method and payment date. It appears in the Credit column.</li>
+                <li>&bull; <span class="font-bold text-amber-700">Overpayments:</span> A payment can be more than the remaining balance. The extra amount is shown as a negative balance in red, labelled <strong>Overpaid</strong>, so you can see exactly how much extra was paid.</li>
+                <li>&bull; <span class="font-bold text-slate-700">Edit / Delete:</span> Use the pencil icon on a row to edit its salary and the trash icon to delete it (void any payments in Account History first).</li>
               </ul>
             </div>
           </div>
@@ -614,10 +615,10 @@
             <div class="rounded-2xl border border-amber-200 bg-amber-50/40 p-5 text-xs text-slate-700 space-y-2">
               <div class="font-extrabold uppercase tracking-wider text-amber-800">C. Worked Example · Driver Month Cycle</div>
               <ol class="space-y-1.5 leading-relaxed">
-                <li><strong>1.</strong> Driver <strong>Abd. Raheem</strong> has a monthly salary of <strong>PKR 45,000</strong>.</li>
-                <li><strong>2.</strong> Mid-month, he takes an advance: click <strong>Add Advance</strong> &rarr; enter <strong>10000</strong> &rarr; Net Payment becomes <strong>PKR 35,000</strong>.</li>
-                <li><strong>3.</strong> If he has a fuel/damage deduction: click <strong>Add Debit</strong> &rarr; enter <strong>2000</strong> &rarr; Net Payment becomes <strong>PKR 33,000</strong>.</li>
-                <li><strong>4.</strong> On payday, click <strong>Pay Salary</strong> &rarr; Remaining <strong>PKR 33,000</strong> is pre-filled &rarr; choose <code>Bank</code>, enter a note, and click <strong>Record payment</strong>. Remaining Balance drops to <strong>PKR 0</strong>.</li>
+                <li><strong>1.</strong> Driver <strong>Abd. Raheem</strong> has a monthly salary of <strong>PKR 50,000</strong>. Click <strong>Add Entry</strong> &rarr; <strong>Salary (Debit)</strong> &rarr; Month <code>2026-12</code>, Salary amount <code>50000</code> &rarr; Save. Debit becomes <strong>PKR 50,000</strong> and Remaining is <strong>PKR 50,000</strong>.</li>
+                <li><strong>2.</strong> Mid-month, he takes an advance: click <strong>Add Entry</strong> &rarr; <strong>Payment / Advance (Credit)</strong> &rarr; amount <code>10000</code>, method <code>Bank</code>, date, then save. Credit becomes <strong>PKR 10,000</strong> and Remaining becomes <strong>PKR 40,000</strong>.</li>
+                <li><strong>3.</strong> On payday, record another Payment of <code>40000</code>: Credit becomes <strong>PKR 50,000</strong> and Remaining becomes <strong>PKR 0</strong>.</li>
+                <li><strong>4.</strong> If you pay <code>50000</code> more by mistake (total Credit <strong>PKR 100,000</strong>), the form still saves and Remaining shows <strong>&minus; PKR 50,000</strong> in red, labelled <strong>Overpaid PKR 50,000</strong>.</li>
               </ol>
             </div>
 

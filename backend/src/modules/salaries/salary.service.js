@@ -37,7 +37,7 @@ export function salaryMonthDto(month) {
     net,
     amountPaid,
     paid: advance + amountPaid,
-    remaining: Math.max(0, net - amountPaid),
+    remaining: net - amountPaid,
     note: month.note || "",
     method: month.method || "Bank",
     voidedAt: month.voidedAt || null,
@@ -173,9 +173,6 @@ export async function createMonth(staffId, payload, req) {
   const salary = payload.salary ?? effectiveMonthlySalary(staff);
   const advance = payload.advance ?? 0;
   const debit = payload.debit ?? 0;
-  if (advance + debit > salary) {
-    throw new AppError("Advance and debit cannot be more than the monthly salary.", 422);
-  }
 
   let month;
   try {
@@ -225,17 +222,6 @@ export async function updateMonth(monthId, payload, req) {
     month.date = payload.date ? toStoredDate(payload.date) : monthFirstStoredDate(month.monthKey);
   } else if (month.monthKey !== previousMonthKey) {
     month.date = monthFirstStoredDate(month.monthKey);
-  }
-
-  const net = salaryNet(month.salary, month.advance, month.debit);
-  if (month.advance + month.debit > month.salary) {
-    throw new AppError("Advance and debit cannot be more than the monthly salary.", 422);
-  }
-  if (net < month.paidTotal) {
-    throw new AppError(
-      "The updated net salary cannot be less than the amount already paid.",
-      422
-    );
   }
 
   month.updatedBy = req.user._id;
@@ -307,45 +293,18 @@ export async function voidMonth(monthId, reason, req) {
 export async function createPayment(monthId, payload, req) {
   const month = await findActiveMonth(monthId);
   const amount = round(payload.amount);
-  const net = salaryNet(month.salary, month.advance, month.debit);
-  const remaining = Math.max(0, net - round(month.paidTotal));
 
   if (amount <= 0) throw new AppError("Payment amount must be greater than zero.", 400);
-  if (amount > remaining) {
-    throw new AppError(
-      `Payment exceeds the remaining balance of PKR ${remaining.toLocaleString("en-PK")}.`,
-      422
-    );
-  }
 
-  // Atomic guard against concurrent overpayment, even on a standalone MongoDB.
+  // Overpayments are allowed: the remaining balance becomes negative.
   const updated = await SalaryMonth.findOneAndUpdate(
-    {
-      _id: month._id,
-      voidedAt: null,
-      $expr: {
-        $lte: [
-          { $add: ["$paidTotal", amount] },
-          { $subtract: [{ $subtract: ["$salary", "$advance"] }, "$debit"] },
-        ],
-      },
-    },
-    {
-      $inc: { paidTotal: amount },
-      $set: { updatedBy: req.user._id },
-    },
+    { _id: month._id, voidedAt: null },
+    { $inc: { paidTotal: amount }, $set: { updatedBy: req.user._id } },
     { returnDocument: "after" }
   );
 
   if (!updated) {
-    const fresh = await SalaryMonth.findById(month._id);
-    const freshRemaining = fresh
-      ? Math.max(0, salaryNet(fresh.salary, fresh.advance, fresh.debit) - round(fresh.paidTotal))
-      : 0;
-    throw new AppError(
-      `Payment exceeds the remaining balance of PKR ${freshRemaining.toLocaleString("en-PK")}.`,
-      422
-    );
+    throw new AppError("Salary record not found.", 404);
   }
 
   let payment;
@@ -529,12 +488,9 @@ export async function exportSalaryCsv(staffId) {
       staff.role,
       monthLabel(row.monthKey),
       row.date ? new Date(row.date).toISOString().slice(0, 10) : "",
-      row.salary,
       row.description,
-      row.advance,
-      row.debit,
-      row.net,
-      row.amountPaid,
+      row.salary - row.debit,
+      row.paid,
       row.remaining,
     ];
   });
@@ -544,12 +500,9 @@ export async function exportSalaryCsv(staffId) {
     "Role",
     "Salary Month",
     "Date",
-    "Monthly Salary",
     "Description",
-    "Advance",
-    "Debit Amount",
-    "Net Payment",
-    "Amount Paid",
+    "Debit",
+    "Credit",
     "Remaining Balance",
   ];
 

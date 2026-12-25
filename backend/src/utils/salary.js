@@ -12,15 +12,21 @@ export function effectiveMonthlySalary(staff = {}) {
   return Math.max(0, earned - deduction);
 }
 
+/**
+ * Net salary for a month.
+ *
+ * net = salary - advance - debit
+ * It is intentionally signed: when advance exceeds salary, net is negative
+ * (the driver has received more than earned / owner overpaid).
+ */
 export function salaryNet(salary, advance, debit) {
-  return Math.max(
-    0,
+  return (
     Math.round(Number(salary) || 0) -
-      Math.round(Number(advance) || 0) -
-      Math.round(Number(debit) || 0)
+    Math.round(Number(advance) || 0) -
+    Math.round(Number(debit) || 0)
   );
 }
 
 export function salaryRemaining(salary, advance, debit, paid) {
-  return Math.max(0, salaryNet(salary, advance, debit) - Math.max(0, Math.round(Number(paid) || 0)));
+  return salaryNet(salary, advance, debit) - Math.max(0, Math.round(Number(paid) || 0));
 }

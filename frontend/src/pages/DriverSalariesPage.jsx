@@ -9,6 +9,7 @@ import {
   dateLong,
   downloadCsv,
   errorText,
+  fmtNumber,
   money,
   monthKeyNow,
   monthLabel,
@@ -23,35 +24,23 @@ import { Icon } from "../components/Icon.jsx";
 import { Modal } from "../components/Modal.jsx";
 import { EmptyState, PageError, PageLoading, Spinner } from "../components/PageState.jsx";
 
-const MODE_INFO = {
+const ENTRY_INFO = {
   salary: {
-    title: "Add salary record",
-    sub: "Create a new month in this staff member's salary account.",
-    submit: "Save salary record",
+    title: "Add salary entry",
+    sub: "Record the salary due for a month — this goes in the Debit column.",
+    submit: "Save salary",
     icon: "plus",
   },
   edit: {
-    title: "Edit salary record",
-    sub: "Update this month's salary, advance, debit or description.",
-    submit: "Update record",
+    title: "Edit salary entry",
+    sub: "Update this month's salary due. Existing payments stay as they are.",
+    submit: "Update salary",
     icon: "save",
   },
-  advance: {
-    title: "Add advance",
-    sub: "Add an advance against a salary month for this staff member.",
-    submit: "Add advance",
-    icon: "plus",
-  },
-  debit: {
-    title: "Add debit",
-    sub: "Add a debit or deduction against a salary month.",
-    submit: "Add debit",
-    icon: "minus",
-  },
-  pay: {
-    title: "Pay salary",
-    sub: "Record a payment against a month in this salary account.",
-    submit: "Record payment",
+  payment: {
+    title: "Add payment / advance",
+    sub: "Record money paid to this driver — this goes in the Credit column.",
+    submit: "Save payment",
     icon: "circle-dollar-sign",
   },
 };
@@ -93,8 +82,8 @@ function targetMonthKey(account) {
 function payTargetMonthKey(account) {
   const now = monthKeyNow();
   const current = (account?.records || []).find((record) => record.monthKey === now);
-  if (current && current.remaining > 0) return now;
-  const due = (account?.records || []).find((record) => record.remaining > 0);
+  if (current && recordBalance(current) > 0) return now;
+  const due = (account?.records || []).find((record) => recordBalance(record) > 0);
   if (due) return due.monthKey;
   return current ? now : targetMonthKey(account);
 }
@@ -106,20 +95,50 @@ function slugify(value) {
     .replace(/^-+|-+$/g, "");
 }
 
-const emptyRecordForm = () => {
+function signedMoney(value) {
+  const amount = Math.round(Number(value) || 0);
+  return amount < 0 ? `− ${money(Math.abs(amount))}` : money(amount);
+}
+
+/* Debit = salary due for the month (monthly salary minus old deduction). */
+function recordDebit(record) {
+  return Math.round(Number(record?.salary) || 0) - Math.round(Number(record?.debit) || 0);
+}
+
+/* Credit = total paid to the driver (old advance + recorded payments). */
+function recordCredit(record) {
+  return (
+    Math.round(Number(record?.advance) || 0) + Math.round(Number(record?.amountPaid) || 0)
+  );
+}
+
+/* Signed balance: negative means the driver was paid extra (overpaid). */
+function recordBalance(record) {
+  return recordDebit(record) - recordCredit(record);
+}
+
+function amountText(value) {
+  const amount = Math.round(Number(value) || 0);
+  return amount < 0
+    ? `− ${Math.abs(amount).toLocaleString("en-PK")}`
+    : amount.toLocaleString("en-PK");
+}
+
+function balanceLabel(value) {
+  return value < 0 ? `${fmtNumber(value)}` : money(value);
+}
+
+const emptyEntryForm = () => {
   const key = monthKeyNow();
   return {
+    type: "salary",
     monthKey: key,
     date: `${key}-01`,
     salary: "",
-    description: "Monthly Salary",
-    advance: "0",
-    debit: "0",
-    note: "",
     amount: "",
-    method: "Bank",
     paymentDate: todayInput(),
-    paymentNote: "",
+    method: "Bank",
+    note: "",
   };
 };
 
@@ -153,10 +172,10 @@ export function DriverSalariesPage() {
   const [roleFilter, setRoleFilter] = useState("all");
   const [navState, setNavState] = useState({ prev: true, next: false });
 
-  const [recordModal, setRecordModal] = useState({ open: false, mode: "salary", record: null });
-  const [recordForm, setRecordForm] = useState(emptyRecordForm);
-  const [recordError, setRecordError] = useState("");
-  const [recordSaving, setRecordSaving] = useState(false);
+  const [entryModal, setEntryModal] = useState({ open: false, type: "salary", editing: null });
+  const [entryForm, setEntryForm] = useState(emptyEntryForm);
+  const [entryError, setEntryError] = useState("");
+  const [entrySaving, setEntrySaving] = useState(false);
 
   const [staffModal, setStaffModal] = useState({ open: false, record: null });
   const [staffForm, setStaffForm] = useState(emptyStaffForm);
@@ -218,7 +237,7 @@ export function DriverSalariesPage() {
 
   useEffect(() => {
     if (loading || !selectedId || accounts[selectedId]) return;
-    refreshAccount(selectedId).catch(() => {});
+    refreshAccount(selectedId).catch(() => { });
   }, [loading, selectedId, accounts, refreshAccount]);
 
   const sortedDrivers = useMemo(() => sortDrivers(drivers), [drivers]);
@@ -305,71 +324,50 @@ export function DriverSalariesPage() {
   );
 
   const monthChoices = useMemo(
-    () => monthChoicesFor(activeAccount, recordForm.monthKey),
-    [activeAccount, recordForm.monthKey]
+    () => monthChoicesFor(activeAccount, entryForm.monthKey),
+    [activeAccount, entryForm.monthKey]
   );
 
-  const recordPreview = useMemo(() => {
-    const mode = recordModal.mode;
-    if (mode === "salary" || mode === "edit") {
-      const salary = Math.max(0, Math.round(Number(recordForm.salary) || 0));
-      const advance = Math.max(0, Math.round(Number(recordForm.advance) || 0));
-      const debit = Math.max(0, Math.round(Number(recordForm.debit) || 0));
-      const net = Math.max(0, salary - advance - debit);
-      const paid = Math.max(0, Math.round(Number(recordModal.record?.amountPaid) || 0));
-      const remaining = Math.max(0, net - paid);
-      return {
-        salary,
-        advance,
-        debit,
-        net,
-        paid,
-        remaining,
-        invalid: advance + debit > salary || net < paid,
-        text:
-          advance + debit > salary
-            ? "Advance and debit cannot be more than the monthly salary."
-            : net < paid
-              ? `Net payment cannot be less than the ${money(paid)} already paid.`
-              : "",
-      };
+  const entryPreview = useMemo(() => {
+    const monthKey = entryForm.monthKey;
+    const existing =
+      (activeAccount?.records || []).find((record) => record.monthKey === monthKey) || null;
+
+    if (entryForm.type === "salary") {
+      const salary = Math.max(0, Math.round(Number(entryForm.salary) || 0));
+      const deduction = Math.round(Number(existing?.debit) || 0);
+      const dueAfter = salary - deduction;
+      const credit = existing ? recordCredit(existing) : 0;
+      if (existing) {
+        const dueAfter = salary - deduction;
+        const balanceAfter = dueAfter - credit;
+        return {
+          kind: "salary",
+          salary,
+          dueAfter,
+          credit,
+          balanceAfter,
+          existing,
+          deduction,
+          advance: Math.round(Number(existing?.advance) || 0),
+          overpaidBy: balanceAfter < 0 ? Math.abs(balanceAfter) : 0,
+        };
+      }
     }
-    if (mode === "advance" || mode === "debit") {
-      const base = recordForMonth(activeAccount, recordForm.monthKey);
-      const entered = Math.max(0, Math.round(Number(recordForm.amount) || 0));
-      const advance = base.advance + (mode === "advance" ? entered : 0);
-      const debit = base.debit + (mode === "debit" ? entered : 0);
-      const net = Math.max(0, base.salary - advance - debit);
-      const remaining = Math.max(0, net - base.amountPaid);
-      return {
-        base,
-        entered,
-        advance,
-        debit,
-        net,
-        remaining,
-        salary: base.salary,
-        invalid: advance + debit > base.salary || net < base.amountPaid,
-        text:
-          advance + debit > base.salary
-            ? "Advance and debit cannot be more than the monthly salary."
-            : net < base.amountPaid
-              ? `This month already has ${money(base.amountPaid)} paid.`
-              : "",
-      };
-    }
-    const base = recordForMonth(activeAccount, recordForm.monthKey);
-    const entered = Math.max(0, Math.round(Number(recordForm.amount) || 0));
+
+    const amount = Math.max(0, Math.round(Number(entryForm.amount) || 0));
+    const target = recordForMonth(activeAccount, monthKey);
+    const currentBalance = recordBalance(target);
+    const balanceAfter = currentBalance - amount;
     return {
-      base,
-      entered,
-      invalid: entered > base.remaining,
-      text:
-        entered > base.remaining
-          ? `Amount cannot exceed the remaining balance of ${money(base.remaining)}.`
-          : "",
+      kind: "payment",
+      amount,
+      target,
+      currentBalance,
+      balanceAfter,
+      overpaidBy: balanceAfter < 0 ? Math.abs(balanceAfter) : 0,
     };
-  }, [recordModal, recordForm, activeAccount, recordForMonth]);
+  }, [entryForm, activeAccount, recordForMonth]);
 
   const staffPreview = useMemo(() => {
     const salary = Math.max(0, Math.round(Number(staffForm.salary) || 0));
@@ -379,243 +377,227 @@ export function DriverSalariesPage() {
     return { salary, days, deduction, earned, net: Math.max(0, earned - deduction) };
   }, [staffForm]);
 
-  const openRecord = (mode, record = null) => {
+  const openEntry = (type, record = null) => {
     if (!activeAccount) return;
-    const base = emptyRecordForm();
-    if (mode === "salary") {
-      const monthKey = suggestedMonth(activeAccount);
-      setRecordForm({
+    const base = emptyEntryForm();
+
+    if (record) {
+      setEntryForm({
         ...base,
-        monthKey,
-        date: `${monthKey}-01`,
-        salary: String(activeAccount.driver.effectiveSalary ?? activeAccount.driver.salary ?? ""),
-        description: "Monthly Salary",
-      });
-    } else if (mode === "edit" && record) {
-      setRecordForm({
-        ...base,
+        type: "salary",
         monthKey: record.monthKey,
         date: dateInput(record.date) || `${record.monthKey}-01`,
         salary: String(record.salary),
-        description: record.description || "Monthly Salary",
-        advance: String(record.advance),
-        debit: String(record.debit),
         note: record.note || "",
       });
-    } else if (mode === "advance" || mode === "debit") {
-      setRecordForm({ ...base, monthKey: record?.monthKey || targetMonthKey(activeAccount) });
-    } else {
-      const monthKey = record?.monthKey || payTargetMonthKey(activeAccount);
-      const target = recordForMonth(activeAccount, monthKey);
-      setRecordForm({
+      setEntryError("");
+      setEntryModal({ open: true, type: "salary", editing: record });
+      return;
+    }
+
+    if (type === "payment") {
+      const monthKey = payTargetMonthKey(activeAccount);
+      const targetBalance = recordBalance(recordForMonth(activeAccount, monthKey));
+      setEntryForm({
         ...base,
+        type: "payment",
         monthKey,
-        amount: target.remaining > 0 ? String(target.remaining) : "",
+        amount: targetBalance > 0 ? String(targetBalance) : "",
         method: "Bank",
         paymentDate: todayInput(),
-        paymentNote: "",
+        note: "",
+      });
+    } else {
+      const monthKey = suggestedMonth(activeAccount);
+      const existing = (activeAccount.records || []).find(
+        (item) => item.monthKey === monthKey
+      );
+      setEntryForm({
+        ...base,
+        type: "salary",
+        monthKey,
+        date: existing
+          ? dateInput(existing.date) || `${monthKey}-01`
+          : `${monthKey}-01`,
+        salary: existing
+          ? String(existing.salary)
+          : String(activeAccount.driver.effectiveSalary ?? activeAccount.driver.salary ?? ""),
+        note: existing?.note || "",
       });
     }
-    setRecordError("");
-    setRecordModal({ open: true, mode, record });
+    setEntryError("");
+    setEntryModal({ open: true, type, editing: null });
   };
 
-  const closeRecord = () => {
-    if (recordSaving) return;
-    setRecordModal({ open: false, mode: "salary", record: null });
-    setRecordError("");
+  const closeEntry = () => {
+    if (entrySaving) return;
+    setEntryModal({ open: false, type: "salary", editing: null });
+    setEntryError("");
   };
 
-  const changeRecordMonth = (monthKey) => {
-    setRecordForm((form) => {
-      if (recordModal.mode === "salary") {
-        return { ...form, monthKey, date: `${monthKey}-01` };
+  const changeEntryType = (type) => {
+    if (entryModal.editing || entryModal.type === type) return;
+    setEntryError("");
+    setEntryForm((form) => {
+      if (type === "payment") {
+        const targetBalance = recordBalance(recordForMonth(activeAccount, form.monthKey));
+        return {
+          ...form,
+          type: "payment",
+          amount: targetBalance > 0 ? String(targetBalance) : "",
+          paymentDate: todayInput(),
+          method: form.method || "Bank",
+          note: "",
+        };
       }
-      if (recordModal.mode === "pay") {
-        const target = recordForMonth(activeAccount, monthKey);
+      const existing = (activeAccount?.records || []).find(
+        (item) => item.monthKey === form.monthKey
+      );
+      return {
+        ...form,
+        type: "salary",
+        date: existing
+          ? dateInput(existing.date) || `${form.monthKey}-01`
+          : `${form.monthKey}-01`,
+        salary: existing
+          ? String(existing.salary)
+          : String(activeAccount?.driver?.effectiveSalary ?? activeAccount?.driver?.salary ?? ""),
+        note: existing?.note || "",
+      };
+    });
+    setEntryModal((state) => ({ ...state, type }));
+  };
+
+  const changeEntryMonth = (monthKey) => {
+    setEntryForm((form) => {
+      if (entryModal.editing) return form;
+      if (form.type === "salary") {
+        const existing = (activeAccount?.records || []).find(
+          (item) => item.monthKey === monthKey
+        );
+        if (existing) {
+          return {
+            ...form,
+            monthKey,
+            date: dateInput(existing.date) || `${monthKey}-01`,
+            salary: String(existing.salary),
+            note: existing.note || "",
+          };
+        }
         return {
           ...form,
           monthKey,
-          amount: target.remaining > 0 ? String(target.remaining) : "",
+          date: `${monthKey}-01`,
+          salary: String(
+            activeAccount?.driver?.effectiveSalary ?? activeAccount?.driver?.salary ?? ""
+          ),
+          note: "",
         };
       }
-      return { ...form, monthKey };
+      const targetBalance = recordBalance(recordForMonth(activeAccount, monthKey));
+      return {
+        ...form,
+        monthKey,
+        amount: targetBalance > 0 ? String(targetBalance) : "",
+      };
     });
   };
 
-  const saveRecord = async (event) => {
+  const saveEntry = async (event) => {
     event.preventDefault();
     if (!activeAccount || !activeDriver) return;
-    setRecordError("");
-    const mode = recordModal.mode;
+    setEntryError("");
     const driverId = activeAccount.driver.id;
-    const monthKey = recordForm.monthKey;
-    const note = recordForm.note.trim();
+    const monthKey = entryForm.monthKey;
+    const note = entryForm.note.trim();
+    const type = entryModal.editing ? "salary" : entryForm.type;
 
     try {
-      if (mode === "salary" || mode === "edit") {
-        const salary = Math.max(0, Math.round(Number(recordForm.salary) || 0));
-        const advance = Math.max(0, Math.round(Number(recordForm.advance) || 0));
-        const debit = Math.max(0, Math.round(Number(recordForm.debit) || 0));
+      if (type === "salary") {
+        const salary = Math.max(0, Math.round(Number(entryForm.salary) || 0));
         if (salary <= 0) {
-          setRecordError("Enter a monthly salary greater than zero.");
+          setEntryError("Enter a salary amount greater than zero.");
           return;
         }
-        if (advance + debit > salary) {
-          setRecordError("Advance and debit cannot be more than the monthly salary.");
+        if (!entryForm.date) {
+          setEntryError("Choose the salary date.");
           return;
         }
-        if (!recordForm.date) {
-          setRecordError("Choose the salary date.");
-          return;
-        }
-        const duplicate = activeAccount.records.find(
-          (record) =>
-            record.monthKey === monthKey &&
-            (!recordModal.record || record.id !== recordModal.record.id)
+        const existing = (activeAccount.records || []).find(
+          (record) => record.monthKey === monthKey
         );
-        if (duplicate) {
-          setRecordError(`A salary record already exists for ${monthLabel(monthKey)}.`);
-          return;
-        }
-        if (
-          mode === "edit" &&
-          salary - advance - debit < Number(recordModal.record?.amountPaid || 0)
-        ) {
-          setRecordError(
-            `Net salary cannot be less than the ${money(recordModal.record.amountPaid)} already paid.`
-          );
-          return;
-        }
+        const description = existing?.description || "Monthly Salary";
 
-        setRecordSaving(true);
-        if (mode === "edit" && recordModal.record) {
-          await api.salaries.updateMonth(recordModal.record.id, {
-            monthKey,
-            date: recordForm.date,
-            salary,
-            advance,
-            debit,
-            description: recordForm.description.trim() || "Monthly Salary",
-            note: note || undefined,
-          });
-          toast("Salary record updated", "success", `${activeDriver.name} · ${monthLabel(monthKey)}`);
-        } else {
-          await api.salaries.createMonth(driverId, {
-            monthKey,
-            date: recordForm.date,
-            salary,
-            advance,
-            debit,
-            description: recordForm.description.trim() || "Monthly Salary",
-            note: note || undefined,
-            method: "Bank",
-          });
-          toast("Salary record added", "success", `${activeDriver.name} · ${monthLabel(monthKey)}`);
-        }
-      } else if (mode === "advance" || mode === "debit") {
-        const entered = Math.max(0, Math.round(Number(recordForm.amount) || 0));
-        if (entered <= 0) {
-          setRecordError("Enter an amount greater than zero.");
-          return;
-        }
-        const existing = activeAccount.records.find((record) => record.monthKey === monthKey);
+        setEntrySaving(true);
         if (existing) {
-          const nextAdvance = existing.advance + (mode === "advance" ? entered : 0);
-          const nextDebit = existing.debit + (mode === "debit" ? entered : 0);
-          if (nextAdvance + nextDebit > existing.salary) {
-            setRecordError("Advance and debit cannot be more than the monthly salary.");
-            return;
-          }
-          if (existing.salary - nextAdvance - nextDebit < existing.amountPaid) {
-            setRecordError(
-              `This month already has ${money(existing.amountPaid)} paid. Reduce the amount first.`
-            );
-            return;
-          }
-          setRecordSaving(true);
-          await api.salaries.updateMonth(
-            existing.id,
-            mode === "advance" ? { advance: nextAdvance } : { debit: nextDebit }
-          );
+          await api.salaries.updateMonth(existing.id, {
+            date: entryForm.date,
+            salary,
+            note: note || undefined,
+          });
+          toast("Salary entry updated", "success", `${activeDriver.name} · ${monthLabel(monthKey)}`);
         } else {
-          const salary = Math.max(0, Number(activeAccount.driver.effectiveSalary) || 0);
-          const advance = mode === "advance" ? entered : 0;
-          const debit = mode === "debit" ? entered : 0;
-          if (advance + debit > salary) {
-            setRecordError("Amount cannot be more than the monthly salary.");
-            return;
-          }
-          setRecordSaving(true);
           await api.salaries.createMonth(driverId, {
             monthKey,
-            date: `${monthKey}-01`,
+            date: entryForm.date,
             salary,
-            advance,
-            debit,
-            description: "Monthly Salary",
+            advance: 0,
+            debit: 0,
+            description,
             note: note || undefined,
             method: "Bank",
           });
+          toast("Salary entry saved", "success", `${activeDriver.name} · ${monthLabel(monthKey)}`);
         }
-        toast(
-          mode === "advance" ? "Advance added" : "Debit added",
-          "success",
-          `${activeDriver.name} · ${money(entered)}`
-        );
-      } else if (mode === "pay") {
-        const entered = Math.max(0, Math.round(Number(recordForm.amount) || 0));
-        const target = recordForMonth(activeAccount, monthKey);
-        if (entered <= 0) {
-          setRecordError("Enter a payment amount greater than zero.");
+      } else {
+        const amount = Math.max(0, Math.round(Number(entryForm.amount) || 0));
+        if (amount <= 0) {
+          setEntryError("Enter a payment amount greater than zero.");
           return;
         }
-        if (entered > target.remaining) {
-          setRecordError(
-            `Amount cannot exceed the remaining balance of ${money(target.remaining)}.`
-          );
-          return;
-        }
-        if (!recordForm.paymentDate) {
-          setRecordError("Choose the payment date.");
+        if (!entryForm.paymentDate) {
+          setEntryError("Choose the payment date.");
           return;
         }
 
-        setRecordSaving(true);
+        setEntrySaving(true);
+        const target = recordForMonth(activeAccount, monthKey);
         let recordId = target.id;
         if (!recordId) {
           const created = await api.salaries.createMonth(driverId, {
             monthKey,
             date: `${monthKey}-01`,
-            salary: Math.max(0, Number(activeAccount.driver.effectiveSalary) || 0),
+            salary: Math.max(
+              0,
+              Number(
+                activeAccount.driver.effectiveSalary ??
+                activeAccount.driver.salary ??
+                target.salary
+              ) || 0
+            ),
             advance: 0,
             debit: 0,
             description: "Monthly Salary",
-            note: undefined,
-            method: recordForm.method,
+            method: entryForm.method,
           });
           recordId = created.data.id;
         }
         await api.salaries.pay(recordId, {
-          amount: entered,
-          date: recordForm.paymentDate,
-          method: recordForm.method,
-          note: recordForm.paymentNote.trim() || undefined,
+          amount,
+          date: entryForm.paymentDate,
+          method: entryForm.method,
+          note: note || undefined,
         });
-        toast(
-          "Salary payment recorded",
-          "success",
-          `${activeDriver.name} · ${money(entered)}`
-        );
+        toast("Payment recorded", "success", `${activeDriver.name} · ${money(amount)}`);
       }
 
-      setRecordModal({ open: false, mode: "salary", record: null });
+      setEntryModal({ open: false, type: "salary", editing: null });
       notifyDataChanged();
-      refreshAccount(driverId).catch(() => {});
+      refreshAccount(driverId).catch(() => { });
     } catch (requestError) {
-      setRecordError(errorText(requestError, "Could not save this salary record."));
+      setEntryError(errorText(requestError, "Could not save this entry."));
     } finally {
-      setRecordSaving(false);
+      setEntrySaving(false);
     }
   };
 
@@ -639,7 +621,7 @@ export function DriverSalariesPage() {
       await api.salaries.voidMonth(record.id, "Deleted from salary account interface");
       toast("Salary record deleted", "success", monthLabel(record.monthKey));
       notifyDataChanged();
-      refreshAccount(activeAccount.driver.id).catch(() => {});
+      refreshAccount(activeAccount.driver.id).catch(() => { });
     } catch (requestError) {
       toast("Could not delete salary record", "error", errorText(requestError));
     }
@@ -819,12 +801,9 @@ export function DriverSalariesPage() {
         "Role",
         "Salary Month",
         "Date",
-        "Monthly Salary",
         "Description",
-        "Advance",
-        "Debit Amount",
-        "Net Payment",
-        "Amount Paid",
+        "Debit",
+        "Credit",
         "Remaining Balance",
       ],
       activeAccount.records.map((record) => [
@@ -832,13 +811,10 @@ export function DriverSalariesPage() {
         activeDriver.role,
         monthLabel(record.monthKey),
         dateInput(record.date),
-        record.salary,
         record.description || "Monthly Salary",
-        record.advance,
-        record.debit,
-        record.net,
-        record.amountPaid,
-        record.remaining,
+        recordDebit(record),
+        recordCredit(record),
+        recordBalance(record),
       ])
     );
     toast("Salary account exported", "success", `${activeDriver.name} · CSV downloaded`);
@@ -902,24 +878,30 @@ export function DriverSalariesPage() {
   if (error) return <PageError message={error} onRetry={load} />;
 
   const records = activeAccount?.records || [];
-  const totals = activeAccount?.totals || {
-    advance: 0,
-    debit: 0,
-    net: 0,
-    amountPaid: 0,
-    paid: 0,
-    remaining: 0,
-  };
-  const current = activeAccount?.current || null;
-  const info = MODE_INFO[recordModal.mode];
-  const monthBase = recordForMonth(activeAccount, recordForm.monthKey);
+  const accountTotals = records.reduce(
+    (sum, record) => {
+      sum.debit += recordDebit(record);
+      sum.credit += recordCredit(record);
+      sum.remaining += recordBalance(record);
+      return sum;
+    },
+    { debit: 0, credit: 0, remaining: 0 }
+  );
+  const entryInfo = entryModal.editing
+    ? ENTRY_INFO.edit
+    : ENTRY_INFO[entryModal.type] || ENTRY_INFO.salary;
+  const defaultEntryType =
+    !activeAccount ||
+      !(activeAccount.records || []).some((record) => record.monthKey === monthKeyNow())
+      ? "salary"
+      : "payment";
 
   return (
     <>
       <PageHero
         kicker="Module 05 · Payroll"
         title="Driver Salary Management"
-        sub="Select a driver to open their own salary account. Every driver keeps a separate month-by-month ledger of salary, advances, debits and payments."
+        sub="Select a driver to open their simple salary ledger. Debit is salary due, Credit is money paid, and a negative balance means the driver was paid extra."
         icon="users-round"
         actions={
           <>
@@ -998,17 +980,22 @@ export function DriverSalariesPage() {
             {filteredDrivers.length ? (
               filteredDrivers.map((driver) => {
                 const account = accounts[driver.id];
-                const cardCurrent = account?.current;
                 const monthlySalary =
                   account?.driver?.effectiveSalary ?? driver.effectiveSalary ?? driver.salary ?? 0;
-                const paid = cardCurrent?.paid || 0;
-                const remaining = cardCurrent?.remaining ?? monthlySalary;
+                const cardRecords = account?.records || [];
+                const paid = cardRecords.reduce(
+                  (sum, record) => sum + recordCredit(record),
+                  0
+                );
+                const remaining = cardRecords.length
+                  ? cardRecords.reduce((sum, record) => sum + recordBalance(record), 0)
+                  : monthlySalary;
+                const overpaid = remaining < 0;
                 const selected = driver.id === selectedId;
                 return (
                   <article
-                    className={`driver-select-card ${driver.role === "Helper" ? "helper" : ""} ${
-                      selected ? "selected" : ""
-                    }`.trim()}
+                    className={`driver-select-card ${driver.role === "Helper" ? "helper" : ""} ${selected ? "selected" : ""
+                      }`.trim()}
                     key={driver.id}
                     role="button"
                     tabIndex={0}
@@ -1041,9 +1028,12 @@ export function DriverSalariesPage() {
                         <strong className="paid">{money(paid)}</strong>
                       </div>
                       <div className="dsc-line">
-                        <span>Balance:</span>
-                        <strong className={`due ${remaining <= 0 ? "zero" : ""}`}>
-                          {money(remaining)}
+                        <span>{overpaid ? "Overpaid:" : "Balance:"}</span>
+                        <strong
+                          className={`due ${remaining < 0 ? "negative" : remaining <= 0 ? "zero" : ""
+                            }`}
+                        >
+                          {signedMoney(remaining)}
                         </strong>
                       </div>
                     </div>
@@ -1140,8 +1130,8 @@ export function DriverSalariesPage() {
                     <Icon name="wallet" />
                   </span>
                   <div style={{ minWidth: 0 }}>
-                    <div className="kpi-label">Monthly Salary</div>
-                    <div className="kpi-value">{money(current?.salary || 0)}</div>
+                    <div className="kpi-label">Total Due (Debit)</div>
+                    <div className="kpi-value">{money(accountTotals.debit)}</div>
                   </div>
                 </div>
                 <div className="account-kpi">
@@ -1149,17 +1139,31 @@ export function DriverSalariesPage() {
                     <Icon name="badge-check" />
                   </span>
                   <div style={{ minWidth: 0 }}>
-                    <div className="kpi-label">Paid This Month</div>
-                    <div className="kpi-value green">{money(current?.paid || 0)}</div>
+                    <div className="kpi-label">Total Paid (Credit)</div>
+                    <div className="kpi-value green">{money(accountTotals.credit)}</div>
                   </div>
                 </div>
                 <div className="account-kpi">
-                  <span className="kpi-ic tone-amber">
-                    <Icon name="hourglass" />
+                  <span
+                    className={`kpi-ic ${accountTotals.remaining < 0 ? "tone-rose" : "tone-amber"
+                      }`}
+                  >
+                    <Icon
+                      name={accountTotals.remaining < 0 ? "circle-alert" : "hourglass"}
+                    />
                   </span>
                   <div style={{ minWidth: 0 }}>
                     <div className="kpi-label">Remaining Balance</div>
-                    <div className="kpi-value amber">{money(current?.remaining || 0)}</div>
+                    <div
+                      className={`kpi-value ${accountTotals.remaining < 0
+                        ? "red"
+                        : accountTotals.remaining > 0
+                          ? "amber"
+                          : "green"
+                        }`}
+                    >
+                      {balanceLabel(accountTotals.remaining)}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1168,32 +1172,11 @@ export function DriverSalariesPage() {
                 {canWrite ? (
                   <div className="account-action-row">
                     <button
-                      className="btn btn-success btn-sm"
-                      type="button"
-                      onClick={() => openRecord("salary")}
-                    >
-                      <Icon name="plus" /> Add Salary
-                    </button>
-                    <button
                       className="btn btn-primary btn-sm"
                       type="button"
-                      onClick={() => openRecord("advance")}
+                      onClick={() => openEntry(defaultEntryType)}
                     >
-                      <Icon name="plus" /> Add Advance
-                    </button>
-                    <button
-                      className="btn btn-amber btn-sm"
-                      type="button"
-                      onClick={() => openRecord("debit")}
-                    >
-                      <Icon name="plus" /> Add Debit
-                    </button>
-                    <button
-                      className="btn btn-violet btn-sm"
-                      type="button"
-                      onClick={() => openRecord("pay")}
-                    >
-                      <Icon name="circle-dollar-sign" /> Pay Salary
+                      <Icon name="plus" /> Add Entry
                     </button>
                   </div>
                 ) : null}
@@ -1229,107 +1212,109 @@ export function DriverSalariesPage() {
               <table className="tms-table salary-account-table">
                 <thead>
                   <tr>
-                    <th style={{ width: 52 }}>S.No</th>
-                    <th>Salary Month</th>
-                    <th>Date</th>
-                    <th className="num">Monthly Salary</th>
+                    <th>Month / Date</th>
                     <th>Description</th>
-                    <th className="num">Advance</th>
-                    <th className="num">Debit Amount</th>
-                    <th className="num">Net Payment</th>
-                    <th className="num">Amount Paid</th>
+                    <th className="num">Debit</th>
+                    <th className="num">Credit</th>
                     <th className="num">Remaining Balance</th>
                     {canWrite ? <th style={{ textAlign: "right" }}>Actions</th> : null}
                   </tr>
                 </thead>
                 <tbody>
                   {records.length ? (
-                    records.map((record, index) => (
-                      <tr key={record.id}>
-                        <td className="num">{index + 1}</td>
-                        <td className="nowrap">
-                          <span style={{ fontWeight: 650, color: "#1e293b" }}>
-                            {monthShort(record.monthKey)}
-                          </span>
-                        </td>
-                        <td className="nowrap">{dateLong(record.date)}</td>
-                        <td className="num">{record.salary.toLocaleString("en-PK")}</td>
-                        <td>
-                          <div style={{ fontWeight: 600, color: "#1e293b" }}>
-                            {record.description || "Monthly Salary"}
-                          </div>
-                          {record.note ? <div className="sub">{record.note}</div> : null}
-                        </td>
-                        <td className="num">
-                          <span className="money">{record.advance.toLocaleString("en-PK")}</span>
-                        </td>
-                        <td className="num">
-                          {record.debit ? (
-                            <span className="money minus">{record.debit.toLocaleString("en-PK")}</span>
-                          ) : (
-                            <span className="muted">0</span>
-                          )}
-                        </td>
-                        <td className="num">
-                          <span className="strong">{record.net.toLocaleString("en-PK")}</span>
-                        </td>
-                        <td className="num">
-                          <span className="money plus">
-                            {record.amountPaid.toLocaleString("en-PK")}
-                          </span>
-                        </td>
-                        <td className="num">
-                          <span
-                            className="money"
-                            style={{ color: record.remaining > 0 ? "#b45309" : "#15803d" }}
-                          >
-                            {record.remaining.toLocaleString("en-PK")}
-                          </span>
-                        </td>
-                        {canWrite ? (
-                          <td>
-                            <div className="row-actions">
-                              {record.remaining > 0 ? (
-                                <button
-                                  className="icon-action green"
-                                  type="button"
-                                  title="Pay salary"
-                                  aria-label="Pay salary"
-                                  onClick={() => openRecord("pay", record)}
-                                >
-                                  <Icon name="circle-dollar-sign" />
-                                </button>
-                              ) : null}
-                              <button
-                                className="icon-action blue"
-                                type="button"
-                                title="Edit salary record"
-                                aria-label="Edit salary record"
-                                onClick={() => openRecord("edit", record)}
-                              >
-                                <Icon name="pencil" />
-                              </button>
-                              <button
-                                className="icon-action red"
-                                type="button"
-                                title="Delete salary record"
-                                aria-label="Delete salary record"
-                                onClick={() => deleteRecord(record)}
-                              >
-                                <Icon name="trash-2" />
-                              </button>
+                    records.map((record) => {
+                      const debit = recordDebit(record);
+                      const credit = recordCredit(record);
+                      const balance = recordBalance(record);
+                      return (
+                        <tr key={record.id}>
+                          <td className="nowrap">
+                            <div style={{ fontWeight: 650, color: "#1e293b" }}>
+                              {monthShort(record.monthKey)}
                             </div>
+                            <div className="sub">{dateLong(record.date)}</div>
                           </td>
-                        ) : null}
-                      </tr>
-                    ))
+                          <td>
+                            <div style={{ fontWeight: 600, color: "#1e293b" }}>
+                              {record.description || "Monthly Salary"}
+                            </div>
+                            {record.note ? <div className="sub">{record.note}</div> : null}
+                          </td>
+                          <td className="num">
+                            <span className="money">{amountText(debit)}</span>
+                            {record.debit ? (
+                              <div className="sub">
+                                {amountText(record.salary)} − {amountText(record.debit)}{" "}
+                                deduction
+                              </div>
+                            ) : null}
+                          </td>
+                          <td className="num">
+                            {credit ? (
+                              <span className="money plus">{amountText(credit)}</span>
+                            ) : (
+                              <span className="muted">0</span>
+                            )}
+                            {record.advance && record.amountPaid ? (
+                              <div className="sub">
+                                {amountText(record.advance)} advance +{" "}
+                                {amountText(record.amountPaid)} paid
+                              </div>
+                            ) : null}
+                          </td>
+                          <td className="num">
+                            <span
+                              className={`money ${balance < 0 ? "minus balance-negative" : ""
+                                }`}
+                              style={{
+                                color:
+                                  balance < 0
+                                    ? "#dc2626"
+                                    : balance > 0
+                                      ? "#b45309"
+                                      : "#15803d",
+                              }}
+                            >
+                              {amountText(balance)}
+                            </span>
+                            {balance < 0 ? (
+                              <div className="sub balance-overpaid">Overpaid</div>
+                            ) : null}
+                          </td>
+                          {canWrite ? (
+                            <td>
+                              <div className="row-actions">
+                                <button
+                                  className="icon-action blue"
+                                  type="button"
+                                  title="Edit salary entry"
+                                  aria-label="Edit salary entry"
+                                  onClick={() => openEntry("salary", record)}
+                                >
+                                  <Icon name="pencil" />
+                                </button>
+                                <button
+                                  className="icon-action red"
+                                  type="button"
+                                  title="Delete salary entry"
+                                  aria-label="Delete salary entry"
+                                  onClick={() => deleteRecord(record)}
+                                >
+                                  <Icon name="trash-2" />
+                                </button>
+                              </div>
+                            </td>
+                          ) : null}
+                        </tr>
+                      );
+                    })
                   ) : (
                     <tr>
-                      <td colSpan={canWrite ? 11 : 10}>
+                      <td colSpan={canWrite ? 6 : 5}>
                         <EmptyState
                           icon="wallet"
-                          title="No salary records yet"
-                          message="Use Add Salary to create the first month in this driver's account."
+                          title="No salary entries yet"
+                          message="Use Add Entry to add this month's salary or record a payment."
                         />
                       </td>
                     </tr>
@@ -1337,23 +1322,27 @@ export function DriverSalariesPage() {
                 </tbody>
                 <tfoot>
                   <tr>
-                    <td colSpan={5} className="total-label">
+                    <td colSpan={2} className="total-label">
                       Total Summary:
                     </td>
-                    <td className="num" style={{ color: "#15803d" }}>
-                      {money(totals.advance)}
-                    </td>
-                    <td className="num" style={{ color: "#dc2626" }}>
-                      {money(totals.debit)}
-                    </td>
                     <td className="num" style={{ color: "#0f1e33" }}>
-                      {money(totals.net)}
+                      {money(accountTotals.debit)}
                     </td>
                     <td className="num" style={{ color: "#15803d" }}>
-                      {money(totals.amountPaid)}
+                      {money(accountTotals.credit)}
                     </td>
-                    <td className="num" style={{ color: "#b45309" }}>
-                      {money(totals.remaining)}
+                    <td
+                      className="num"
+                      style={{
+                        color:
+                          accountTotals.remaining < 0
+                            ? "#dc2626"
+                            : accountTotals.remaining > 0
+                              ? "#b45309"
+                              : "#15803d",
+                      }}
+                    >
+                      {signedMoney(accountTotals.remaining)}
                     </td>
                     {canWrite ? <td /> : null}
                   </tr>
@@ -1363,13 +1352,25 @@ export function DriverSalariesPage() {
 
             <div className="salary-account-foot">
               <span>
-                Outstanding across all months:{" "}
-                <strong style={{ color: totals.remaining > 0 ? "#b45309" : "#15803d" }}>
-                  {money(totals.remaining)}
+                {accountTotals.remaining < 0
+                  ? "Overpaid across all months: "
+                  : "Outstanding across all months: "}
+                <strong
+                  style={{
+                    color:
+                      accountTotals.remaining < 0
+                        ? "#dc2626"
+                        : accountTotals.remaining > 0
+                          ? "#b45309"
+                          : "#15803d",
+                  }}
+                >
+                  {signedMoney(accountTotals.remaining)}
                 </strong>
               </span>
               <span className="foot-note">
-                <Icon name="info" /> All amounts in PKR · every driver keeps a separate ledger
+                <Icon name="info" /> All amounts in PKR · Debit = salary due · Credit = money
+                paid
               </span>
             </div>
           </>
@@ -1377,23 +1378,23 @@ export function DriverSalariesPage() {
       </section>
 
       <Modal
-        open={recordModal.open}
-        onClose={closeRecord}
-        title={info.title}
-        subtitle={info.sub}
+        open={entryModal.open}
+        onClose={closeEntry}
+        title={entryInfo.title}
+        subtitle={entryInfo.sub}
         footer={
           <>
-            <button className="btn btn-secondary" type="button" onClick={closeRecord} disabled={recordSaving}>
+            <button className="btn btn-secondary" type="button" onClick={closeEntry} disabled={entrySaving}>
               Cancel
             </button>
-            <button className="btn btn-primary" type="submit" form="salaryRecordForm" disabled={recordSaving}>
-              {recordSaving ? <Spinner small /> : <Icon name={info.icon} />}
-              {recordSaving ? "Saving…" : info.submit}
+            <button className="btn btn-primary" type="submit" form="salaryEntryForm" disabled={entrySaving}>
+              {entrySaving ? <Spinner small /> : <Icon name={entryInfo.icon} />}
+              {entrySaving ? "Saving…" : entryInfo.submit}
             </button>
           </>
         }
       >
-        <form id="salaryRecordForm" onSubmit={saveRecord} noValidate>
+        <form id="salaryEntryForm" onSubmit={saveEntry} noValidate>
           {activeDriver ? (
             <div className="info-strip" style={{ display: "block", padding: 14, marginBottom: 15 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -1406,9 +1407,20 @@ export function DriverSalariesPage() {
                     {activeDriver.role} · {activeDriver.status === "stopped" ? "Stopped" : "Active"}
                   </div>
                 </div>
-                {current ? (
-                  <span className={`badge ${current.remaining > 0 ? "badge-pending" : "badge-paid"}`}>
-                    {money(current.remaining)} due
+                {activeAccount ? (
+                  <span
+                    className={`badge ${accountTotals.remaining < 0
+                      ? "badge-overdue"
+                      : accountTotals.remaining > 0
+                        ? "badge-pending"
+                        : "badge-paid"
+                      }`}
+                  >
+                    {accountTotals.remaining < 0
+                      ? `Overpaid ${money(Math.abs(accountTotals.remaining))}`
+                      : accountTotals.remaining > 0
+                        ? `${money(accountTotals.remaining)} due`
+                        : "Settled"}
                   </span>
                 ) : null}
               </div>
@@ -1416,6 +1428,27 @@ export function DriverSalariesPage() {
           ) : null}
 
           <div className="form-grid">
+            <div className="field col-span-2">
+              <label className="field-label" htmlFor="entryType">
+                Entry type <span className="req">*</span>
+              </label>
+              <select
+                className="input"
+                id="entryType"
+                value={entryModal.editing ? "salary" : entryForm.type}
+                onChange={(event) => changeEntryType(event.target.value)}
+                disabled={Boolean(entryModal.editing)}
+              >
+                <option value="salary">Salary (Debit) — salary due for the month</option>
+                <option value="payment">Payment / Advance (Credit) — money paid to driver</option>
+              </select>
+              <span className="field-hint">
+                {entryModal.editing
+                  ? "Type is fixed when editing an existing salary entry."
+                  : "Debit adds what the driver is owed; Credit records money already paid, including advances."}
+              </span>
+            </div>
+
             <div className="field">
               <label className="field-label" htmlFor="recMonth">
                 Salary month <span className="req">*</span>
@@ -1423,8 +1456,9 @@ export function DriverSalariesPage() {
               <select
                 className="input"
                 id="recMonth"
-                value={recordForm.monthKey}
-                onChange={(event) => changeRecordMonth(event.target.value)}
+                value={entryForm.monthKey}
+                onChange={(event) => changeEntryMonth(event.target.value)}
+                disabled={Boolean(entryModal.editing)}
               >
                 {monthChoices.map((month) => (
                   <option value={month.key} key={month.key}>
@@ -1434,7 +1468,7 @@ export function DriverSalariesPage() {
               </select>
             </div>
 
-            {recordModal.mode === "salary" || recordModal.mode === "edit" ? (
+            {entryForm.type === "salary" || entryModal.editing ? (
               <>
                 <div className="field">
                   <label className="field-label" htmlFor="recDate">
@@ -1444,157 +1478,51 @@ export function DriverSalariesPage() {
                     className="input"
                     id="recDate"
                     type="date"
-                    value={recordForm.date}
-                    onChange={(event) => setRecordForm((form) => ({ ...form, date: event.target.value }))}
+                    value={entryForm.date}
+                    onChange={(event) =>
+                      setEntryForm((form) => ({ ...form, date: event.target.value }))
+                    }
                   />
                 </div>
-                <div className="field">
+                <div className="field col-span-2">
                   <label className="field-label" htmlFor="recSalary">
-                    Monthly salary (PKR) <span className="req">*</span>
+                    Salary amount (PKR) <span className="req">*</span>
                   </label>
                   <input
                     className="input"
                     id="recSalary"
                     type="number"
-                    min="0"
-                    step="1"
-                    autoFocus
-                    value={recordForm.salary}
-                    onChange={(event) =>
-                      setRecordForm((form) => ({ ...form, salary: event.target.value }))
-                    }
-                  />
-                </div>
-                <div className="field">
-                  <label className="field-label" htmlFor="recDescription">
-                    Description
-                  </label>
-                  <input
-                    className="input"
-                    id="recDescription"
-                    type="text"
-                    value={recordForm.description}
-                    onChange={(event) =>
-                      setRecordForm((form) => ({ ...form, description: event.target.value }))
-                    }
-                  />
-                </div>
-                <div className="field">
-                  <label className="field-label" htmlFor="recAdvance">
-                    Advance (PKR)
-                  </label>
-                  <input
-                    className="input"
-                    id="recAdvance"
-                    type="number"
-                    min="0"
-                    step="1"
-                    value={recordForm.advance}
-                    onChange={(event) =>
-                      setRecordForm((form) => ({ ...form, advance: event.target.value }))
-                    }
-                  />
-                </div>
-                <div className="field">
-                  <label className="field-label" htmlFor="recDebit">
-                    Debit amount (PKR)
-                  </label>
-                  <input
-                    className="input"
-                    id="recDebit"
-                    type="number"
-                    min="0"
-                    step="1"
-                    value={recordForm.debit}
-                    onChange={(event) =>
-                      setRecordForm((form) => ({ ...form, debit: event.target.value }))
-                    }
-                  />
-                </div>
-                {recordModal.mode === "edit" ? (
-                  <div className="field">
-                    <label className="field-label" htmlFor="recPaid">
-                      Amount paid (PKR)
-                    </label>
-                    <input
-                      className="input"
-                      id="recPaid"
-                      type="text"
-                      readOnly
-                      value={money(recordModal.record?.amountPaid || 0)}
-                    />
-                    <span className="field-hint">
-                      Payments are recorded separately. Void them in Account History.
-                    </span>
-                  </div>
-                ) : null}
-                <div className={`field ${recordModal.mode === "edit" ? "" : "col-span-2"}`}>
-                  <label className="field-label" htmlFor="recNote">
-                    Note
-                  </label>
-                  <input
-                    className="input"
-                    id="recNote"
-                    type="text"
-                    placeholder="Optional reference for this record"
-                    value={recordForm.note}
-                    onChange={(event) => setRecordForm((form) => ({ ...form, note: event.target.value }))}
-                  />
-                </div>
-              </>
-            ) : null}
-
-            {recordModal.mode === "advance" || recordModal.mode === "debit" ? (
-              <>
-                <div className="field">
-                  <label className="field-label" htmlFor="recAmount">
-                    {recordModal.mode === "advance" ? "Advance" : "Debit"} amount (PKR){" "}
-                    <span className="req">*</span>
-                  </label>
-                  <input
-                    className="input"
-                    id="recAmount"
-                    type="number"
                     min="1"
                     step="1"
-                    placeholder="0"
                     autoFocus
-                    value={recordForm.amount}
+                    value={entryForm.salary}
                     onChange={(event) =>
-                      setRecordForm((form) => ({ ...form, amount: event.target.value }))
+                      setEntryForm((form) => ({ ...form, salary: event.target.value }))
                     }
                   />
-                </div>
-                <div className="field col-span-2">
-                  <label className="field-label" htmlFor="recNote">
-                    Note
-                  </label>
-                  <input
-                    className="input"
-                    id="recNote"
-                    type="text"
-                    placeholder={`Optional reference for this ${recordModal.mode}`}
-                    value={recordForm.note}
-                    onChange={(event) => setRecordForm((form) => ({ ...form, note: event.target.value }))}
-                  />
-                </div>
-                <div className="col-span-2">
-                  <div className="form-note">
-                    <Icon name="info" />
-                    <span>
-                      Month salary: {money(monthBase.salary)} · Paid so far:{" "}
-                      {money(monthBase.amountPaid)}
-                      {monthBase.isPlaceholder
-                        ? " · A salary record will be created for this month."
-                        : ""}
-                    </span>
-                  </div>
+                  <span className="field-hint">
+                    This is the Debit for the month. Existing payments stay as Credit.
+                  </span>
                 </div>
               </>
             ) : null}
 
-            {recordModal.mode === "pay" ? (
+            {entryForm.type === "payment" && !entryModal.editing ? (
               <>
+                <div className="field">
+                  <label className="field-label" htmlFor="recPaymentDate">
+                    Payment date <span className="req">*</span>
+                  </label>
+                  <input
+                    className="input"
+                    id="recPaymentDate"
+                    type="date"
+                    value={entryForm.paymentDate}
+                    onChange={(event) =>
+                      setEntryForm((form) => ({ ...form, paymentDate: event.target.value }))
+                    }
+                  />
+                </div>
                 <div className="field">
                   <label className="field-label" htmlFor="recAmount">
                     Payment amount (PKR) <span className="req">*</span>
@@ -1606,13 +1534,14 @@ export function DriverSalariesPage() {
                     min="1"
                     step="1"
                     autoFocus
-                    value={recordForm.amount}
+                    value={entryForm.amount}
                     onChange={(event) =>
-                      setRecordForm((form) => ({ ...form, amount: event.target.value }))
+                      setEntryForm((form) => ({ ...form, amount: event.target.value }))
                     }
                   />
                   <span className="field-hint">
-                    Remaining in {monthLabel(recordForm.monthKey)}: {money(monthBase.remaining)}
+                    Current balance in {monthLabel(entryForm.monthKey)}:{" "}
+                    {signedMoney(entryPreview.currentBalance)}
                   </span>
                 </div>
                 <div className="field">
@@ -1622,121 +1551,113 @@ export function DriverSalariesPage() {
                   <select
                     className="input"
                     id="recMethod"
-                    value={recordForm.method}
+                    value={entryForm.method}
                     onChange={(event) =>
-                      setRecordForm((form) => ({ ...form, method: event.target.value }))
+                      setEntryForm((form) => ({ ...form, method: event.target.value }))
                     }
                   >
                     <option value="Bank">Bank</option>
                     <option value="Cash">Cash</option>
                   </select>
                 </div>
-                <div className="field">
-                  <label className="field-label" htmlFor="recPaymentDate">
-                    Payment date
-                  </label>
-                  <input
-                    className="input"
-                    id="recPaymentDate"
-                    type="date"
-                    value={recordForm.paymentDate}
-                    onChange={(event) =>
-                      setRecordForm((form) => ({ ...form, paymentDate: event.target.value }))
-                    }
-                  />
-                </div>
-                <div className="field">
-                  <label className="field-label" htmlFor="recPayNote">
-                    Note
-                  </label>
-                  <input
-                    className="input"
-                    id="recPayNote"
-                    type="text"
-                    placeholder="Optional reference, e.g. December balance"
-                    value={recordForm.paymentNote}
-                    onChange={(event) =>
-                      setRecordForm((form) => ({ ...form, paymentNote: event.target.value }))
-                    }
-                  />
-                </div>
-                <div className="col-span-2">
-                  <div className="form-note">
-                    <Icon name="info" />
-                    <span>
-                      Salary: {money(monthBase.salary)} · Net: {money(monthBase.net)} · Already paid:{" "}
-                      {money(monthBase.amountPaid)}
-                      {monthBase.isPlaceholder
-                        ? " · A salary record will be created for this month."
-                        : ""}
-                    </span>
-                  </div>
-                </div>
               </>
+            ) : null}
+
+            <div className="field col-span-2">
+              <label className="field-label" htmlFor="recNote">
+                Note
+              </label>
+              <input
+                className="input"
+                id="recNote"
+                type="text"
+                placeholder={
+                  entryForm.type === "payment"
+                    ? "Optional reference, e.g. December salary"
+                    : "Optional reference for this salary entry"
+                }
+                value={entryForm.note}
+                onChange={(event) =>
+                  setEntryForm((form) => ({ ...form, note: event.target.value }))
+                }
+              />
+            </div>
+
+            {entryModal.editing && recordCredit(entryModal.editing) > 0 ? (
+              <div className="col-span-2 form-note">
+                <Icon name="info" />
+                <span>
+                  This month already has {money(recordCredit(entryModal.editing))} in Credit
+                  (advance + payments). Payments can be voided from Account History.
+                </span>
+              </div>
             ) : null}
           </div>
 
           <div className="calc-strip" style={{ marginTop: 14 }}>
-            {recordModal.mode === "salary" || recordModal.mode === "edit" ? (
+            {entryPreview.kind === "salary" ? (
               <>
                 <span>
-                  Net payment: <b style={{ color: "#0f1e33" }}>{money(recordPreview.net)}</b> · Paid:{" "}
-                  <b style={{ color: "#15803d" }}>{money(recordPreview.paid)}</b>
-                </span>
-                <strong
-                  style={{ color: recordPreview.remaining > 0 ? "#b45309" : "#15803d" }}
-                >
-                  Remaining: {money(recordPreview.remaining)}
-                </strong>
-              </>
-            ) : null}
-            {recordModal.mode === "advance" || recordModal.mode === "debit" ? (
-              <>
-                <span>
-                  {monthShort(recordForm.monthKey)} · net after {recordModal.mode}:{" "}
-                  <b style={{ color: "#0f1e33" }}>{money(recordPreview.net)}</b>
-                </span>
-                <strong
-                  style={{ color: recordPreview.remaining > 0 ? "#b45309" : "#15803d" }}
-                >
-                  Remaining: {money(recordPreview.remaining)}
-                </strong>
-              </>
-            ) : null}
-            {recordModal.mode === "pay" ? (
-              <>
-                <span>
-                  {monthShort(recordForm.monthKey)} · paying{" "}
-                  <b style={{ color: "#15803d" }}>{money(recordPreview.entered)}</b> of{" "}
-                  {money(recordPreview.base.remaining)}
+                  {monthShort(entryForm.monthKey)} · Debit after save:{" "}
+                  <b style={{ color: "#0f1e33" }}>{money(entryPreview.dueAfter)}</b> · Credit:{" "}
+                  <b style={{ color: "#15803d" }}>{money(entryPreview.credit)}</b>
                 </span>
                 <strong
                   style={{
-                    color: recordPreview.invalid
-                      ? "#dc2626"
-                      : recordPreview.base.remaining - recordPreview.entered > 0
-                        ? "#b45309"
-                        : "#15803d",
+                    color:
+                      entryPreview.balanceAfter < 0
+                        ? "#dc2626"
+                        : entryPreview.balanceAfter > 0
+                          ? "#b45309"
+                          : "#15803d",
                   }}
                 >
-                  {recordPreview.invalid
-                    ? "Exceeds balance"
-                    : `Remaining: ${money(
-                        Math.max(0, recordPreview.base.remaining - recordPreview.entered)
-                      )}`}
+                  {entryPreview.balanceAfter < 0
+                    ? `Overpaid: ${money(entryPreview.overpaidBy)}`
+                    : `Remaining: ${money(entryPreview.balanceAfter)}`}
                 </strong>
               </>
-            ) : null}
+            ) : (
+              <>
+                <span>
+                  {monthShort(entryForm.monthKey)} · paying{" "}
+                  <b style={{ color: "#15803d" }}>{money(entryPreview.amount)}</b> · Credit after
+                  save:{" "}
+                  <b style={{ color: "#15803d" }}>
+                    {money(recordCredit(entryPreview.target) + entryPreview.amount)}
+                  </b>
+                </span>
+                <strong
+                  style={{
+                    color:
+                      entryPreview.balanceAfter < 0
+                        ? "#dc2626"
+                        : entryPreview.balanceAfter > 0
+                          ? "#b45309"
+                          : "#15803d",
+                  }}
+                >
+                  {entryPreview.balanceAfter < 0
+                    ? `Overpaid: ${money(entryPreview.overpaidBy)}`
+                    : `Remaining: ${money(entryPreview.balanceAfter)}`}
+                </strong>
+              </>
+            )}
           </div>
 
-          {recordPreview.text ? (
-            <div className="form-error" style={{ marginTop: 12 }}>
-              <Icon name="circle-alert" /> {recordPreview.text}
+          {entryPreview.balanceAfter < 0 ? (
+            <div className="form-note" style={{ marginTop: 12 }}>
+              <Icon name="info" />
+              <span>
+                This entry leaves the month overpaid by{" "}
+                <strong>{money(entryPreview.overpaidBy)}</strong>. The remaining balance will show
+                as negative so you can see exactly how much extra was paid.
+              </span>
             </div>
           ) : null}
-          {recordError ? (
+          {entryError ? (
             <div className="form-error" style={{ marginTop: 12 }}>
-              <Icon name="circle-alert" /> {recordError}
+              <Icon name="circle-alert" /> {entryError}
             </div>
           ) : null}
         </form>
@@ -1937,13 +1858,22 @@ export function DriverSalariesPage() {
         onClose={closeHistory}
         drawer
         title={activeDriver ? `${activeDriver.name} · Account History` : "Account History"}
-        subtitle="Advance, salary and debit entries for this staff member only."
+        subtitle="Salary, payment and advance entries for this staff member only."
         footer={
           <>
             <span className="left-note">
-              Outstanding:{" "}
-              <strong style={{ color: totals.remaining > 0 ? "#b45309" : "#15803d" }}>
-                {money(totals.remaining)}
+              {accountTotals.remaining < 0 ? "Overpaid: " : "Outstanding: "}
+              <strong
+                style={{
+                  color:
+                    accountTotals.remaining < 0
+                      ? "#dc2626"
+                      : accountTotals.remaining > 0
+                        ? "#b45309"
+                        : "#15803d",
+                }}
+              >
+                {signedMoney(accountTotals.remaining)}
               </strong>
             </span>
             <button className="btn btn-secondary" type="button" onClick={closeHistory}>
@@ -1966,10 +1896,10 @@ export function DriverSalariesPage() {
                   type="button"
                   onClick={() => {
                     closeHistory();
-                    openRecord("pay");
+                    openEntry(defaultEntryType);
                   }}
                 >
-                  <Icon name="circle-dollar-sign" /> Pay salary
+                  <Icon name="plus" /> Add Entry
                 </button>
               </>
             ) : null}
@@ -2002,16 +1932,27 @@ export function DriverSalariesPage() {
 
             <div className="mini-stats" style={{ marginTop: 16 }}>
               <div className="mini-stat">
-                <span>Monthly salary</span>
-                <strong>{money(current?.salary || 0)}</strong>
+                <span>Total debit</span>
+                <strong>{money(accountTotals.debit)}</strong>
               </div>
               <div className="mini-stat">
-                <span>Total paid</span>
-                <strong style={{ color: "#15803d" }}>{money(totals.paid)}</strong>
+                <span>Total credit</span>
+                <strong style={{ color: "#15803d" }}>{money(accountTotals.credit)}</strong>
               </div>
               <div className="mini-stat">
-                <span>Outstanding</span>
-                <strong style={{ color: "#b45309" }}>{money(totals.remaining)}</strong>
+                <span>{accountTotals.remaining < 0 ? "Overpaid" : "Remaining"}</span>
+                <strong
+                  style={{
+                    color:
+                      accountTotals.remaining < 0
+                        ? "#dc2626"
+                        : accountTotals.remaining > 0
+                          ? "#b45309"
+                          : "#15803d",
+                  }}
+                >
+                  {balanceLabel(accountTotals.remaining)}
+                </strong>
               </div>
             </div>
 
@@ -2100,7 +2041,7 @@ export function DriverSalariesPage() {
               <EmptyState
                 icon="wallet"
                 title="No account activity"
-                message="Advances and salary payments for this driver will appear here."
+                message="Salary entries and payments for this driver will appear here."
               />
             )}
           </>

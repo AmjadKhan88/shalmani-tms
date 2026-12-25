@@ -602,7 +602,16 @@ export function DashboardPage() {
             </div>
             <div className="flex items-center justify-between mt-2 text-[9.5px] text-slate-400">
               <span>of {money(payroll.net)}</span>
-              <span style={{ fontWeight: 700, color: "#15803d" }}>{money(payroll.remaining)} remaining</span>
+              <span
+                style={{
+                  fontWeight: 700,
+                  color: payroll.remaining < 0 ? "#dc2626" : "#15803d",
+                }}
+              >
+                {payroll.remaining < 0
+                  ? `${money(Math.abs(payroll.remaining))} overpaid`
+                  : `${money(payroll.remaining)} remaining`}
+              </span>
             </div>
             <div className="mini-stats" style={{ marginTop: 14 }}>
               <div className="mini-stat">

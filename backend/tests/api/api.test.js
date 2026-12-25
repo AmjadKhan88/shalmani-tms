@@ -149,7 +149,7 @@ test("staff can be created and listed", async () => {
   assert.equal(list.body.data[0].name, "Abd. Raheem");
 });
 
-test("salary month uniqueness and payment limits are enforced", async () => {
+test("salary month uniqueness and overpayments are allowed as negative balance", async () => {
   const month = await agent
     .post(`/api/v1/staff/${staffId}/salary-months`)
     .send({ monthKey: "2026-12", salary: 50000, advance: 0, debit: 0 })
@@ -173,12 +173,28 @@ test("salary month uniqueness and payment limits are enforced", async () => {
   assert.equal(payment.body.data.month.amountPaid, 30000);
   assert.equal(payment.body.data.month.remaining, 20000);
 
-  await agent
+  const overpayment = await agent
     .post(`/api/v1/salary-months/${salaryMonthId}/payments`)
     .send({ amount: 25000 })
-    .expect(422);
+    .expect(201);
 
-  const account = await agent
+  assert.equal(overpayment.body.data.month.amountPaid, 55000);
+  assert.equal(overpayment.body.data.month.remaining, -5000);
+
+  let account = await agent
+    .get(`/api/v1/staff/${staffId}/account?month=2026-12`)
+    .expect(200);
+  assert.equal(account.body.data.current.amountPaid, 55000);
+  assert.equal(account.body.data.current.paid, 55000);
+  assert.equal(account.body.data.current.remaining, -5000);
+  assert.equal(account.body.data.totals.paid, 55000);
+
+  await agent
+    .delete(`/api/v1/salary-payments/${overpayment.body.data.payment.id}`)
+    .send({ reason: "remove overpayment" })
+    .expect(200);
+
+  account = await agent
     .get(`/api/v1/staff/${staffId}/account?month=2026-12`)
     .expect(200);
   assert.equal(account.body.data.current.amountPaid, 30000);
